@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MWka+cqBPbCpdOj37l+HYXLZI33JYIKOeIsdpxpkeEg='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="cc176209c55a"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rLs2ioUPp7VGpATl00oCimHjT6ECX8fowYDMm8SM3/Q='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="015f51dd0050"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -91,10 +91,15 @@ dialog .top{display:flex;justify-content:space-between;align-items:center;gap:10
 .rows s{color:var(--sub)}
 #bell{position:relative;padding:0;width:44px;flex:none;display:grid;place-items:center}
 #new{position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;background:var(--fix);border:2px solid var(--soft);box-sizing:content-box}
-#news{margin:64px 12px auto auto;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 110px)}
-#nrows details{border-bottom:1px solid var(--line);padding-bottom:4px}#nrows details[open]{padding-bottom:14px}#nrows details:last-child{border:0}
-#nrows summary{font-size:16px;font-weight:600;color:var(--ink)}#nrows b{font-size:13px;color:var(--fix);margin-left:8px}
-#nrows ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}
+#nrows h3{margin:18px 0 2px;font-size:13px;color:var(--sub)}#nrows h3:first-child{margin-top:0}
+#nrows summary{list-style:none;color:var(--ink)}#nrows summary::-webkit-details-marker{display:none}
+#nrows summary::after{content:"";width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+#nrows details[open]>summary::after{transform:rotate(-135deg)}
+#nrows .u>summary{position:relative;padding:11px 34px 11px 0}#nrows .u>summary::after{position:absolute;top:40px;right:6px}
+#nrows time{display:block;font-size:13px;line-height:1.4;color:var(--sub);font-variant-numeric:tabular-nums}#nrows em{margin-left:8px;font-style:normal;font-weight:700;color:var(--fix)}
+#nrows .u b{display:block;font-size:17px;line-height:1.5}
+#nrows ul{margin:0 0 12px;padding-left:1.2em;font-size:15px;line-height:1.7}
+#nrows .m{border-top:1px solid var(--line);margin-top:6px}#nrows .m>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 9px 0 0;font-size:15px;font-weight:700;color:var(--keep)}
 #look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-top:16px}
 #look button{background:none;border-radius:9px;padding:0}#look button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.25);font-weight:600}
 #toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:22px;padding:9px 18px;font-size:14px;max-width:90vw;pointer-events:none}
@@ -139,9 +144,20 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-templat
 footer{padding-block:6px}#verdicts button{min-height:50px}#move{margin-top:6px}#move button,.fixing #move button{min-height:44px}
 #toast{bottom:120px}}
 @media(max-width:430px){header{gap:7px;padding-inline:12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @supports(padding:max(0px)){header{padding-top:max(8px,calc(var(--top) + var(--blur)))}.typing #card{padding-top:max(10px,calc(var(--top) + var(--blur)))}
-dialog{max-height:calc(100vh - 2*max(24px,var(--top)))}#news{margin-top:calc(64px + var(--top) + var(--blur));max-height:calc(100vh - 110px - var(--top) - var(--blur))}
+dialog{max-height:calc(100vh - 2*max(24px,var(--top)))}
+.sheet{padding:0;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}
+.sheet .hd{flex:none;border-bottom:1px solid var(--line)}.sheet .top{padding:10px 12px 10px 18px}
+.sheet .sb{overflow:auto;overscroll-behavior:contain;padding:16px 18px 22px}.sheet h2{font-size:18px}
+.grab{display:none}.x{width:44px;padding:0;flex:none;display:grid;place-items:center;color:var(--sub)}
+@media(max-width:999px),(max-height:559px){ /* 勉強アプリと同じ：下からせり上がり、上のつまみを下げると閉じる */
+.sheet{width:100%;max-width:min(100%,760px);margin:auto auto 0;border-radius:22px 22px 0 0;max-height:calc(100vh - var(--top) - 8px)}
+.sheet[open]{animation:up .44s cubic-bezier(.22,1,.36,1)}.sheet .hd{touch-action:none}
+.sheet .sb{padding-bottom:max(30px,calc(env(safe-area-inset-bottom,0px) + 12px))}
+.grab{display:block;width:40px;height:5px;margin:9px auto 0;border-radius:3px;background:var(--line)}.sheet .top{padding-top:4px}}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet.going::backdrop{opacity:0;transition:opacity .2s}
 @media(orientation:landscape){body{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}}}
 @media(max-width:999px) and (orientation:portrait) and (min-height:691px){ /* 縦の画面の空いた所を使う */
 body:not(.fixing) #text:not(.scr){font-size:23px}
@@ -161,7 +177,7 @@ body:not(.fixing) #card:has(#text.dup){display:none}}
 #wbody .fix,#wbody .unsure{background:color-mix(in srgb,var(--c) 9%,var(--card))}
 #wbody .s{font-size:14px;line-height:1.5;color:var(--sub);margin-top:12px}
 #wbody [aria-current=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
-#upd{width:100%;min-height:50px;margin-top:12px;font-weight:600}
+#upd{width:100%;min-height:48px;margin-top:14px;font-weight:700;background:none;color:var(--keep)}
 #fin{width:100%;min-height:52px;margin-top:14px;background:var(--ink);color:var(--bg);font-weight:600}
 #key{margin:auto}#key input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 #key button{width:100%;min-height:52px;margin-top:10px;background:var(--ink);color:var(--bg);font-weight:600}#keymsg{color:var(--fix);min-height:1.6em;margin:8px 0 0}
@@ -188,17 +204,17 @@ body:not(.fixing) #card:has(#text.dup){display:none}}
 <div id="move"><button id="cancel">やめる</button><button id="back">前へ</button><button id="pos" aria-haspopup="dialog"></button><button id="next">次へ</button></div>
 </div></footer>
 </main>
-<dialog id="pick" aria-labelledby="pt"><div class="top"><h2 id="pt">確認するものを選ぶ</h2><button id="closepick">閉じる</button></div><div class="rows" id="wrows"></div><div id="look" role="group" aria-label="画面の明るさ"><button data-l="light">ライト</button><button data-l="dark">ダーク</button><button data-l="">自動</button></div><p id="appbox" hidden><button id="app">アプリとして入れる</button> <small id="appmsg" role="status">専用の窓とアイコンで開けるようになります</small></p></dialog>
+<dialog id="pick" class="sheet" aria-labelledby="pt"><div class="hd"><i class="grab"></i><div class="top"><h2 id="pt">確認するものを選ぶ</h2><button class="x" id="closepick" aria-label="閉じる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="sb"><div class="rows" id="wrows"></div><div id="look" role="group" aria-label="画面の明るさ"><button data-l="light">ライト</button><button data-l="dark">ダーク</button><button data-l="">自動</button></div><p id="appbox" hidden><button id="app">アプリとして入れる</button> <small id="appmsg" role="status">専用の窓とアイコンで開けるようになります</small></p></div></dialog>
 <dialog id="key" aria-labelledby="kt"><h2 id="kt">鍵を貼ってください</h2><p class="sub">GitHubで作った鍵です。この端末だけに残ります。</p><form id="kf"><input id="kv" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="鍵"><p id="keymsg" role="status"></p><button id="kgo">はじめる</button></form></dialog>
 <dialog id="whole" aria-labelledby="wt"><div class="top"><h2 id="wt">全体</h2><select id="chap" aria-label="章を選ぶ"></select><button id="closewhole">閉じる</button></div><div id="wbody" tabindex="-1"></div></dialog>
-<dialog id="news" aria-labelledby="nt"><div class="top"><h2 id="nt">お知らせ</h2><button id="closenews">閉じる</button></div><div id="nrows"></div><button id="upd" hidden>最新にする</button></dialog>
-<dialog id="list" aria-labelledby="lt"><div class="top"><h2 id="lt">直す所・迷う所</h2><button id="closelist">閉じる</button></div>
+<dialog id="news" class="sheet" aria-labelledby="nt"><div class="hd"><i class="grab"></i><div class="top"><h2 id="nt">更新のお知らせ</h2><button class="x" id="closenews" aria-label="閉じる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="sb"><div id="nrows"></div><button id="upd" hidden>最新の版を読み込む</button></div></dialog>
+<dialog id="list" class="sheet" aria-labelledby="lt"><div class="hd"><i class="grab"></i><div class="top"><h2 id="lt">直す所・迷う所</h2><button class="x" id="closelist" aria-label="閉じる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="sb">
 <p class="sub" id="how">見終わったら、Claudeに「見終わった」と伝えてください。印のない所は、そのままにします。</p>
 <div class="rows" id="rows"></div>
 <button id="fin" hidden>見終わった</button>
 <p><label for="filter">見る範囲</label> <select id="filter"><option value="all">すべて</option><option value="todo">印のない所</option><option value="diff" id="fdiff">変わった所</option></select></p>
 <details id="head" hidden></details>
-<p id="copybox"><button id="copy">文章としてコピー</button> <small id="copied" role="status"></small></p></dialog>
+<p id="copybox"><button id="copy">文章としてコピー</button> <small id="copied" role="status"></small></p></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -537,7 +553,7 @@ $('openlist').onclick=()=>{
   $('copybox').hidden=!localOnly; // 保存できる時は、Claudeが印を読めるので要らない
   $('fdiff').hidden=$('fdiff').disabled=!items.some(x=>'prev'in x);
   $('fin').hidden=!GH;$('fin').disabled=!db;$('fin').textContent='見終わった';
-  $('list').showModal();$('list').scrollTop=0;
+  $('list').showModal();$('list').querySelector('.sb').scrollTop=0;
 };
 // 見終わった合図を保管場所に残す（GitHubで開いた時だけ）
 if(GH)$('how').textContent='印のない所は、そのままにします。';
@@ -546,7 +562,7 @@ $('fin').onclick=async()=>{
   try{await db.doc('state/done-'+D.id).set({work:D.id,ver:D.ver,at:new Date().toISOString()});b.textContent='Claudeに渡しました'}
   catch{b.textContent='送れませんでした。もう一度押す';b.disabled=false}
 };
-$('closelist').onclick=()=>$('list').close();
+$('closelist').onclick=()=>shut($('list'));
 $('copy').onclick=async()=>{
   const t=`${D.title}　台本_${D.ver}（${D.kind}）\n`+picked().map(x=>`【${NAME[m(x).verdict]}】${x.scene.lines[0]?.at||''}の${label(x)}：${x.text}\n${rowText(m(x)).map(s=>'　'+s+'\n').join('')}`).join('');
   try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました'}catch{$('copied').textContent='コピーできませんでした'}
@@ -641,7 +657,7 @@ $('works').onclick=()=>{
       window.history.replaceState(null,'','#w'+w.id);open(w.id,at)}},el('strong',{textContent:`${w.kind}　${w.title}`}),el('br'),el('small',{textContent:`台本_${w.ver}　${`印 ${n}／${w.n}`}${w.memo?'　'+w.memo:''}`}))}));
   $('pick').showModal();
 };
-$('closepick').onclick=()=>$('pick').close();
+$('closepick').onclick=()=>shut($('pick'));
 addEventListener('hashchange',()=>{const id=location.hash.slice(2);if(D&&id!==D.id&&W.some(w=>w.id===id))open(id)});
 /* ---- 明るさ（この端末だけに覚える） ---- */
 function look(v,save){
@@ -655,24 +671,62 @@ $('look').onclick=e=>{const b=e.target.closest('button');if(b)look(b.dataset.l,t
 /* ---- お知らせ ---- */
 let U=[],seen=null; // seen：見た番号。印と同じ場所に保存し、スマホとパソコンでそろえる
 const bell=()=>{$('new').hidden=seen===null||!U.some(u=>u.n>seen);$('bell').setAttribute('aria-label',$('new').hidden?'お知らせ':'お知らせ（新しいものがあります）')};
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function day(at){
+  const k=at.slice(0,10),[y,mo,d]=k.split('-').map(Number),t=new Date(),yes=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
+  return`${k===iso(t)?'今日 ':k===iso(yes)?'昨日 ':''}${mo}月${d}日（${'日月火水木金土'[new Date(y,mo-1,d).getDay()]}）`;
+}
+function newsRows(us){
+  let last='';
+  return us.flatMap(u=>{
+    const at=u.at||u.date,d=day(at),out=d===last?[]:[el('h3',{textContent:d})];last=d;
+    out.push(el('details',{className:'u'},el('summary',{},el('time',{},at.slice(11).replace(/^0/,''),seen!==null&&u.n>seen?el('em',{textContent:'新着'}):null),el('b',{textContent:u.title})),el('ul',{},...u.items.map(t=>el('li',{textContent:t})))));
+    return out});
+}
 $('bell').onclick=()=>{
-  const day=t=>t.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
-  $('nrows').replaceChildren(...U.slice(0,4).map((u,i)=>{ // 新しい1つだけ開いておく
-    const d=el('details',{open:!i},el('summary',{},u.title,seen!==null&&u.n>seen?el('b',{textContent:'新しい'}):null),el('small',{textContent:day(u.date)}),el('ul',{},...u.items.map(t=>el('li',{textContent:t}))));
-    return d}));
-  if(!U.length)$('nrows').append(el('p',{textContent:'お知らせはありません。'}));
-  $('news').showModal();
+  const old=U.slice(5);
+  $('nrows').replaceChildren(...(U.length?newsRows(U.slice(0,5)):[el('p',{textContent:'まだ更新はありません。'})]),...(old.length?[el('details',{className:'m'},el('summary',{textContent:`前の更新 ${old.length}件`}),...newsRows(old))]:[]));
+  $('news').showModal();$('news').querySelector('.sb').scrollTop=0;
   if(db&&seen!==null&&U.some(u=>u.n>seen)){seen=Math.max(...U.map(u=>u.n));bell();db.doc('state/bell').set({seen}).catch(()=>{})}
 };
+/* ---- 下から出る画面：下げると閉じる ---- */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||getComputedStyle(document.querySelector('.grab')).display==='none';
+function shut(d,off=0,v=0){
+  if(!d.open||d.classList.contains('going'))return;
+  if(!d.classList.contains('sheet')||calm()){d.style.transform='';d.close();return}
+  const h=d.offsetHeight;d.classList.add('going');
+  const a=d.animate([{transform:`translateY(${off}px)`},{transform:`translateY(${h+20}px)`}],{duration:Math.max(120,Math.min(220,(h-off)/Math.max(v,1.6))),easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'});
+  a.onfinish=()=>{d.close();a.cancel()};
+}
+for(const d of document.querySelectorAll('.sheet')){
+  const sb=d.querySelector('.sb');let t=null;
+  d.addEventListener('close',()=>{d.classList.remove('going');d.style.transform=''});
+  d.addEventListener('cancel',e=>{e.preventDefault();shut(d)});
+  d.addEventListener('touchstart',e=>{const p=e.touches[0];t=e.touches.length>1||calm()||e.target.closest('select')?null:{x:p.clientX,y:p.clientY,ok:!sb.contains(e.target)||sb.scrollTop<=0,on:false,off:0,v:0,at:e.timeStamp,ly:p.clientY}},{passive:true});
+  d.addEventListener('touchmove',e=>{
+    if(!t)return;const p=e.touches[0],dy=p.clientY-t.y;
+    if(!t.on){if(Math.abs(dy)<6&&Math.abs(p.clientX-t.x)<6)return;if(!t.ok||dy<=0||Math.abs(p.clientX-t.x)>dy){t=null;return}t.on=true}
+    e.preventDefault();
+    t.v=(p.clientY-t.ly)/Math.max(1,e.timeStamp-t.at);t.ly=p.clientY;t.at=e.timeStamp;
+    t.off=Math.max(0,dy);d.style.animation='none';d.style.transform=`translateY(${t.off}px)`;
+  },{passive:false});
+  const end=()=>{
+    const q=t;t=null;if(!q?.on)return;
+    if(q.off>d.offsetHeight*.28||q.v>.5&&q.off>20){shut(d,q.off,q.v);return}
+    d.style.transform='';d.animate([{transform:`translateY(${q.off}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
+  };
+  d.addEventListener('touchend',end);d.addEventListener('touchcancel',end);
+  d.addEventListener('close',()=>d.style.animation='');
+}
 $('upd').hidden=!GH;
 $('upd').onclick=async()=>{ // ページも台本も印も、いちばん新しいものを読み直す
   const b=$('upd');b.disabled=true;b.textContent='読み直しています';
   try{const r=await fetch('./',{cache:'reload'});if(!r.ok)throw 0;sessionStorage.upd=1;location.reload()}
   catch{b.disabled=false;b.textContent='つながりませんでした。もう一度押す'}
 };
-$('closenews').onclick=()=>$('news').close();
-for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{ // 外側を押しても閉じる
-  const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()});
+$('closenews').onclick=()=>shut($('news'));
+for(const d of document.querySelectorAll('dialog:not(#key)'))d.addEventListener('click',e=>{ // 外側を押しても閉じる
+  const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))shut(d)});
 const news=()=>get('updates.json').then(r=>r.ok?r.json():[]).then(u=>{U=u;bell()}).catch(()=>{});
 /* ---- パソコンのアプリ ---- */
 function icon(){
