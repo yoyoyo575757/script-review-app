@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pCDRP2zdS++FfrSd8JyHW22cBbkV/aN28wEM3Zk3IyY='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="75aababf7d96"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lyCETj/GhlhlQwfeVDIswNvqk4I7/Go7HSc+V3zA8MQ='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="b075221ae2ba"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -95,7 +95,7 @@ summary.ar::after{margin-right:9px}details[open]>summary.ar::after{transform:tra
 .rows button{display:block;position:relative;width:100%;height:auto;text-align:left;padding:14px 0;line-height:1.5;background:none;border-radius:0;border-bottom:1px solid var(--line)}
 .rows b,.rows span{display:block}.rows b{font-size:15px;color:var(--c);font-variant-numeric:tabular-nums}.rows .w{font-size:15px;color:var(--sub)}.rows .o{font-size:15px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #only{width:100%;min-height:52px;margin:10px 0 4px}#how{margin:0}
-#wrows button{padding-right:36px}#wrows b{font-size:17px;color:var(--ink)}#wrows small{display:block}#wrows [aria-current=true]::after{content:"";position:absolute;right:10px;top:50%;width:7px;height:14px;border:solid var(--ink);border-width:0 2.4px 2.4px 0;transform:translateY(-60%) rotate(45deg)}
+#wrows button{padding-right:36px}#wrows summary{color:var(--sub)}#wrows b{font-size:17px;color:var(--ink)}#wrows small{display:block}#wrows [aria-current=true]::after{content:"";position:absolute;right:10px;top:50%;width:7px;height:14px;border:solid var(--ink);border-width:0 2.4px 2.4px 0;transform:translateY(-60%) rotate(45deg)}
 #look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-top:20px}#look button{background:none;border-radius:8px;padding:0}#look [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.25);font-weight:600}
 #nrows h3{margin:18px 0 2px;font-size:13px;color:var(--sub)}#nrows h3:first-child{margin-top:0}
 #nrows .u>summary{padding:10px 0}#nrows time{display:block;font-size:13px;line-height:1.4;color:var(--sub);font-variant-numeric:tabular-nums}#nrows em{margin-left:8px;font-style:normal;font-weight:700;color:var(--fix)}#nrows b{display:block;font-size:17px;line-height:1.5}
@@ -1108,10 +1108,12 @@ async function openNew(n){
 const count=w=>{const r=new RegExp(`^v${w.id}-s\\d+(-\\d+)?$`);return Object.entries(marks).filter(([k,x])=>r.test(k)&&two(x)).length};
 $('works').onclick=()=>{
   if(!D)return;V?.pause();
-  $('wrows').replaceChildren(...W.map(w=>{
+  // 前の版と、見終わった物は、下の1行にたたむ（今見ている物は、いつも上に出す）
+  const old=w=>w.id!==D.id&&(latest(w.id)||db?.peek?.('done-'+w.id)?.at),row=w=>{
     const now=w.id===D.id,n=w.kind==='案'?Object.keys(marks).filter(k=>k.startsWith(`v${w.id}-s`)&&marks[k].verdict).length:now?picked().length:count(w),at=db?.peek?.('done-'+w.id)?.at;
     const st=now?'いま見ています':latest(w.id)?w.kind==='案'?'前の案':'前の版':at?`${when(at)} に見終わりました`:last()['s'+w.id]||n?'途中':'まだ見ていません';
-    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:`${w.kind}_${w.ver}　${w.title}`}),el('small',{textContent:[st,n?w.kind==='案'?`決めた案 ${n}／${w.n}`:`直す・迷う ${n}`:''].filter(Boolean).join('　')}),w.memo?el('small',{textContent:w.memo}):null)}));
+    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:`${w.kind}_${w.ver}　${w.title}`}),el('small',{textContent:[st,n?w.kind==='案'?`決めた案 ${n}／${w.n}`:`直す・迷う ${n}`:''].filter(Boolean).join('　')}),w.memo?el('small',{textContent:w.memo}):null)},O=W.filter(old);
+  $('wrows').replaceChildren(...W.filter(w=>!old(w)).map(row),...(O.length?[el('details',{className:'m'},el('summary',{className:'ar',textContent:`見終わった物・前の版　${O.length}件`}),...O.map(row))]:[]));
   $('pick').showModal();
 };
 addEventListener('hashchange',()=>{const id=location.hash.slice(2);if(D&&id!==D.id&&W.some(w=>w.id===id))open(id)});
