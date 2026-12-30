@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6AyUxJv37jxN9nJAjN+yxmBJuIAW7DaLPp516/uVLhQ='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yHYjZDWbjIKK1htKQDxKQyyA6TxSBblos2zc8gdpsn8='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="d80833171d91"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -324,8 +324,20 @@ async function ghdb(){
 if(navigator.standalone)document.documentElement.classList.add('app');
 // アプリには読み直すボタンがないので、10分より長く離れて戻った時に、新しい台本とページを読み直す
 let away=0;
+// 新しいページが出ていたら、すぐ入れ替える（ふつうは最大10分、前のページが使い回されるため）
+async function fresh(){
+  const now=document.querySelector('meta[name=build]')?.content;if(!GH||!now)return;
+  try{
+    const r=await fetch('./',{cache:'reload'});if(!r.ok)return;
+    const b=(await r.text()).match(/<meta name="build" content="(\w+)"/)?.[1];
+    if(!b||b===now||sessionStorage.build===b||edit||$('key').open||document.querySelector('dialog[open]')||(V&&!V.paused))return;
+    sessionStorage.build=b;location.reload(); // 同じ版で2回は読み直さない。印は端末に控えてあるので消えない
+  }catch{}
+}
+fresh();
 if(GH)document.addEventListener('visibilitychange',()=>{
   if(document.hidden){away=Date.now();return}
+  fresh();
   let p='{}';try{p=localStorage.srpend||'{}'}catch{}
   if(away&&Date.now()-away>6e5&&p==='{}'&&!edit&&!$('key').open&&(!V||V.paused))location.reload();
 });
