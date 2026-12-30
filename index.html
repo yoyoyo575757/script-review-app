@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LfxlQX2PtZ3gOu08rGoOJAEIrWT9l1oaoLOURSjCEic='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lJaaR2SrvTE+2C72ooRueb9CO3tBRJdKKuSHhIi6mek='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
@@ -17,7 +17,9 @@
 :root[data-look=light]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{-webkit-user-select:none;user-select:none}button:active:not(:disabled){filter:brightness(.9)}
-html,body{height:100%}
+html{--top:env(safe-area-inset-top,0px);--blur:0px}
+@media(orientation:portrait){html.app{--blur:22px}} /* iPhoneのアプリは、時計の下を少しぼかすので、その分さげる */
+html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;display:flex;flex-direction:column;overflow:hidden;line-break:strict}
 button,select,textarea,input{font:inherit;color:inherit}
 button,select{min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;cursor:pointer}
@@ -120,7 +122,7 @@ h1{font-size:15px;line-height:1.35;white-space:normal;display:-webkit-box;-webki
 #card small,h1 .v{display:none}
 #card{display:flex;flex-direction:column}#card>*{flex:none}
 #panel{margin-top:auto}#text+#panel{border:0}.typing #panel{margin-top:8px}
-.chips button{flex:1 1 auto;min-height:50px;border-radius:25px}.more button{min-height:52px}
+.chips{flex-wrap:wrap;gap:7px}.chips button{flex:1 1 auto;min-height:50px;border-radius:25px;padding:0 8px;font-size:15px}.more button{min-height:52px}
 #verdicts button{min-height:66px;font-size:18px}
 #move button{min-height:50px;min-width:76px}
 .fixing #move button{flex:1;min-height:58px;font-size:17px}
@@ -139,8 +141,17 @@ footer{padding-block:6px}#verdicts button{min-height:50px}#move{margin-top:6px}#
 @media(min-width:1000px) and (min-height:560px){#scenes{display:none}}
 @media(max-width:430px){header{gap:7px;padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@supports(padding:max(0px)){header{padding-top:max(8px,env(safe-area-inset-top,0px))}
+@supports(padding:max(0px)){header{padding-top:max(8px,calc(var(--top) + var(--blur)))}.typing #card{padding-top:max(10px,calc(var(--top) + var(--blur)))}
+dialog{max-height:calc(100vh - 2*max(24px,var(--top)))}#news{margin-top:calc(64px + var(--top) + var(--blur));max-height:calc(100vh - 110px - var(--top) - var(--blur))}
 @media(orientation:landscape){body{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}}}
+@media(max-width:999px) and (orientation:portrait) and (min-height:691px){ /* 縦の画面の空いた所を使う */
+body:not(.fixing) #text:not(.scr){font-size:23px}
+body:not(.fixing):has(#text.dup) #mid{flex:1;display:flex}
+body:not(.fixing):has(#text.dup) #pic{display:flex;padding-bottom:12px}
+body:not(.fixing):has(#text.dup) .frame{flex:1;margin:0;aspect-ratio:auto;max-height:62vh}
+body:not(.fixing):has(#text.dup) .frame p{font-size:21px;line-height:1.7;padding-inline:22px}
+body:not(.fixing) #card:has(#text.dup){display:none}}
+@media(max-width:385px){.chips{gap:5px}.chips button{font-size:14px;padding:0 5px}}
 #fin{width:100%;min-height:52px;margin-top:14px;background:var(--ink);color:var(--bg);font-weight:600}
 #key{margin:auto}#key input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 #key button{width:100%;min-height:52px;margin-top:10px;background:var(--ink);color:var(--bg);font-weight:600}#keymsg{color:var(--fix);min-height:1.6em;margin:8px 0 0}
@@ -183,9 +194,10 @@ footer{padding-block:6px}#verdicts button{min-height:50px}#move{margin-top:6px}#
 {
 const $=i=>document.getElementById(i);
 const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k in n)n[k]=v;else n.setAttribute(k,v)}n.append(...kids.filter(x=>x!=null));return n};
-const END=location.hostname.endsWith('.github.io')?'最後まで来ました。「一覧」の「見終わった」を押してください':'最後まで来ました。Claudeに「見終わった」と伝えてください';
+const GH=location.hostname.endsWith('.github.io');
+const END=GH?'最後まで来ました。「一覧」の「見終わった」を押してください':'最後まで来ました。Claudeに「見終わった」と伝えてください';
 const NAME={keep:'このまま',fix:'直す',unsure:'迷う'};
-const WHY={line:['長い','難しい','言い方','いらない'],screen:['わかりにくい','文字が多い','合わない','いらない'],vline:['声','速さ・間','字幕','いらない'],vscreen:['速さ','文字','動き','いらない']};
+const WHY={line:['長い','難しい','言い方','いらない'],screen:['見づらい','文字が多い','合わない','いらない'],vline:['声','速さ・間','字幕','いらない'],vscreen:['速さ','文字','動き','いらない']};
 let W=[],D,V=null,items=[],marks={},cur=0,filter='all',db=null,ready=false,localOnly=false,hist=[],edit=null,moved=false,lastT='';
 const dirty={},busy={},timers={};
 
@@ -202,13 +214,12 @@ function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(
 function warn(t){$('warn').textContent=t||'';$('warn').hidden=!t}
 function saveState(){
   const n=Object.keys(dirty).length;
-  $('save').textContent=localOnly?'保存できません（この画面だけ）':!ready?'前の印を読み込んでいます':n?'保存しています…':filter!=='all'?`${$('filter').selectedOptions[0].textContent}だけを表示中`:'';
+  $('save').textContent=localOnly?'保存できません（この画面だけ）':!ready?'前の印を読み込んでいます':n&&!GH?'保存しています…':filter!=='all'?`${$('filter').selectedOptions[0].textContent}だけを表示中`:'';
   $('save').hidden=!$('save').textContent;
 }
 
 /* ---- GitHubで開いた時の読み書き ----
    台本・絵は非公開の保管場所の main、動画と印は data という枝にある。鍵はこの端末だけに置く */
-const GH=location.hostname.endsWith('.github.io');
 let tok='';try{tok=GH?localStorage.srkey||'':''}catch{}
 const API='https://api.github.com/repos/yoyoyo575757/script-review-tool/contents/';
 async function gh(path,o={}){
@@ -300,6 +311,15 @@ async function ghdb(){
       onSnapshot:f=>{const g=()=>{const v=pend.state?.[k]||F.state?.[k];f({exists:!!v,data:()=>v,metadata:meta})};subs.push(g);g()}}},
     collection:()=>({onSnapshot:f=>{const g=()=>f({docs:Object.entries(all()).map(([id,v])=>({id,data:()=>v})),metadata:meta});subs.push(g);g()}})};
 }
+
+if(navigator.standalone)document.documentElement.classList.add('app');
+// アプリには読み直すボタンがないので、10分より長く離れて戻った時に、新しい台本とページを読み直す
+let away=0;
+if(GH)document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){away=Date.now();return}
+  let p='{}';try{p=localStorage.srpend||'{}'}catch{}
+  if(away&&Date.now()-away>6e5&&p==='{}'&&!edit&&!$('key').open&&(!V||V.paused))location.reload();
+});
 
 /* ---- 保存 ---- */
 async function flush(k){
@@ -418,10 +438,12 @@ function setupVideo(){
   b.onclick=async()=>{
     b.disabled=true;
     try{
-      const r=await get(D.video.src);if(!r.ok)throw 0;
+      const vk='https://video.local/'+D.video.src+'?'+D.video.bytes,box=GH?await caches.open('sr-video').catch(()=>null):null;
+      const hit=await box?.match(vk),r=hit||await get(D.video.src);if(!r.ok)throw 0;
       const rd=r.body.getReader(),parts=[];let n=0;
       for(;;){const{done,value}=await rd.read();if(done)break;if(D.id!==id)return rd.cancel();parts.push(value);n+=value.length;t.textContent=`読み込み中　${Math.min(100,n/D.video.bytes*100|0)}％`}
       if(D.id!==id)return;
+      if(box&&!hit)box.put(vk,new Response(new Blob(parts))).catch(()=>{}); // 次からは通信しない
       const v=el('video',{src:URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))});
       v.setAttribute('playsinline','');
       v.onclick=()=>play.click();v.onplay=v.onpause=v.onended=()=>play.textContent=v.paused?'再生':'止める';
@@ -432,6 +454,10 @@ function setupVideo(){
       f.replaceChildren(v);
     }catch{b.disabled=false;t.textContent='読み込めませんでした。もう一度押してください'}
   };
+}
+// 前に読み込んだ動画なら、押さなくても出す
+async function autoVideo(){
+  const d=D;try{if(GH&&d.video&&await(await caches.open('sr-video')).match('https://video.local/'+d.video.src+'?'+d.video.bytes)&&D===d)$('getv')?.click()}catch{}
 }
 // 動画の時刻に合うセリフへ移る（動画は動かさない）
 function jump(s,seek){
@@ -557,7 +583,7 @@ async function open(id,at){
   $('title').replaceChildren(`${D.kind==='動画'?'動画　':''}${D.title}`,el('span',{className:'v',textContent:`　台本_${D.ver}`}));
   $('head').hidden=!D.headDiff.length;
   $('head').replaceChildren(el('summary',{textContent:'前の版から変わった前書き'}),...D.headDiff.map(t=>el('p',{className:'prev',textContent:t})));
-  $('pic').dataset.s='';$('card').dataset.i='';if(D.video)setupVideo();
+  $('pic').dataset.s='';$('card').dataset.i='';if(D.video){setupVideo();autoVideo()}
   saveState();go(Math.max(0,items.findIndex(x=>x.id===at)));
 }
 function count(w){const r=new RegExp(`^v${w.id}-s\\d+(-\\d+)?$`);return Object.entries(marks).filter(([k,x])=>r.test(k)&&x.verdict).length}
@@ -574,6 +600,7 @@ addEventListener('hashchange',()=>{const id=location.hash.slice(2);if(D&&id!==D.
 function look(v,save){
   if(v)document.documentElement.dataset.look=v;else delete document.documentElement.dataset.look;
   for(const b of $('look').children)b.setAttribute('aria-pressed',b.dataset.l===(v||''));
+  const c=document.querySelector('meta[name=theme-color]');if(c)c.content=(v==='dark'||!v&&matchMedia('(prefers-color-scheme:dark)').matches)?'#1c1c1e':'#ffffff';
   if(save)try{localStorage.look=v}catch{}
 }
 {let v='light';try{v=localStorage.look??'light'}catch{}look(v)} // 選んでいなければライト
@@ -583,7 +610,7 @@ let U=[],seen=null; // seen：見た番号。印と同じ場所に保存し、�
 const bell=()=>{$('new').hidden=seen===null||!U.some(u=>u.n>seen);$('bell').setAttribute('aria-label',$('new').hidden?'お知らせ':'お知らせ（新しいものがあります）')};
 $('bell').onclick=()=>{
   const day=t=>t.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
-  $('nrows').replaceChildren(...U.map((u,i)=>{ // 新しい1つだけ開いておく
+  $('nrows').replaceChildren(...U.slice(0,4).map((u,i)=>{ // 新しい1つだけ開いておく
     const d=el('details',{open:!i},el('summary',{},u.title,seen!==null&&u.n>seen?el('b',{textContent:'新しい'}):null),el('small',{textContent:day(u.date)}),el('ul',{},...u.items.map(t=>el('li',{textContent:t}))));
     return d}));
   if(!U.length)$('nrows').append(el('p',{textContent:'お知らせはありません。'}));
@@ -623,7 +650,8 @@ async function start(h){
   try{const r=await get('works.json');if(!r.ok)throw 0;W=await r.json()}
   catch{$('title').textContent='読み込めませんでした';warn('ページを開き直してください。');return}
   let last={};try{last=JSON.parse(localStorage.last||'{}')}catch{}
-  const id=[h?.id,location.hash.slice(2),last.id].find(x=>W.some(w=>w.id===x))||W[0].id;
+  let id=[h?.id,location.hash.slice(2),last.id].find(x=>W.some(w=>w.id===x))||W[0].id;
+  if(GH&&!h){const w=W.find(x=>x.id===id),n=W.filter(x=>x.title===w.title&&x.kind===w.kind&&x.ver>w.ver).sort((a,b)=>b.ver-a.ver)[0];if(n&&!last['s'+n.id]){id=n.id;try{localStorage.last=JSON.stringify({...last,['s'+n.id]:1})}catch{}window.history.replaceState(null,'','#w'+id);toast(`新しい版（台本_${n.ver}）を開きました`)}}
   if(h)moved=true;
   if(h?.dirty){Object.assign(dirty,h.dirty);Object.assign(marks,h.dirty)}
   await open(id,h?.id===id?h.at:last[id]);
