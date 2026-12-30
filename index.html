@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rLs2ioUPp7VGpATl00oCimHjT6ECX8fowYDMm8SM3/Q='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="015f51dd0050"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="build" content="86351d44011d"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -153,6 +153,8 @@ dialog{max-height:calc(100vh - 2*max(24px,var(--top)))}
 .grab{display:none}.x{width:44px;padding:0;flex:none;display:grid;place-items:center;color:var(--sub)}
 @media(max-width:999px),(max-height:559px){ /* 勉強アプリと同じ：下からせり上がり、上のつまみを下げると閉じる */
 .sheet{width:100%;max-width:min(100%,760px);margin:auto auto 0;border-radius:22px 22px 0 0;max-height:calc(100vh - var(--top) - 8px)}
+#news,#list{height:calc(100vh - var(--top) - 8px)} /* 中を開いても、上へ伸びて動かないように、高さを決めておく */
+.sheet .sb{flex:1}
 .sheet[open]{animation:up .44s cubic-bezier(.22,1,.36,1)}.sheet .hd{touch-action:none}
 .sheet .sb{padding-bottom:max(30px,calc(env(safe-area-inset-bottom,0px) + 12px))}
 .grab{display:block;width:40px;height:5px;margin:9px auto 0;border-radius:3px;background:var(--line)}.sheet .top{padding-top:4px}}
