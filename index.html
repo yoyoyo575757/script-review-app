@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-urIYbkAixMe1i5AdJG/joCWTsCHVnTCJ+m9wBVu1Omg='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="e25f40b074d5"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pCDRP2zdS++FfrSd8JyHW22cBbkV/aN28wEM3Zk3IyY='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="75aababf7d96"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -191,6 +191,21 @@ footer{grid-row:2;padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}#ve
 .video #toast{top:10px}
 }
 
+/* ---- 案えらび（1つの案が1枚。4段階を押すと次へ） ---- */
+#grades{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.idea #grades{display:grid}.idea #verdicts{display:none!important}.idea.fixing #grades{display:none}
+#grades button{min-height:70px;padding:0 2px;font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap}#grades [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sg{display:inline-block;flex:none;width:22px;height:22px}.sg svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#grades .sg{display:block;width:26px;height:26px;margin:0 auto 4px}.k .sg{width:15px;height:15px;margin-right:6px;vertical-align:-2px}
+.idea #pos{background:none;pointer-events:none}.idea #pos small{font-size:15px}
+.story,.ochi{margin:8px 0 0;line-height:1.65;text-wrap:pretty}.ochi{padding-top:9px;border-top:1px solid var(--line)}.ochi small{margin-right:12px}
+.ask{margin:0;font-weight:600}
+.rows .an{display:flex;gap:14px;align-items:flex-start}.an .sg{margin-top:2px}.an small{display:block}.rows>#done{width:100%;text-align:center;padding:0 14px;border:0;border-radius:12px;margin-bottom:10px}
+.win{padding-bottom:14px;border-bottom:1px solid var(--line)}.win .frame{margin:8px 0 10px;max-height:none}.win b{color:var(--ink)!important;font-size:20px!important;line-height:1.45}
+.vs .finbox{display:none}.vs .rows{display:grid;gap:12px}.rows .two{padding:8px 8px 12px;border:1.5px solid var(--line);border-radius:16px;font-size:17px;font-weight:600}.two .frame{margin:0 0 8px;max-height:26vh;max-height:26dvh;border:0}.two>span{padding-inline:6px}.two[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media(max-width:999px),(max-height:559px){.idea.fixing .frame{max-height:112px}.idea.fixing :is(.story,.ochi){font-size:15px;margin-top:5px}.idea.fixing .ochi{padding-top:5px}}
+@media(max-width:999px) and (max-height:690px){.idea:not(.fixing) .frame{max-height:22vh;max-height:22dvh}.idea :is(.story,.ochi){font-size:15px}}
+@media(orientation:landscape) and (max-height:559px){.vs .rows{grid-template-columns:repeat(2,minmax(0,1fr))}.fixing:not(.video):not(.tight) #mid{display:block}.idea .frame.frame.frame,.vs .two .frame{max-height:none}.idea.fixing #card{padding-top:0}.idea.fixing #text.text,.idea.fixing #text{font-size:16px}.idea.fixing :is(.story,.ochi){font-size:14px;line-height:1.4;margin-top:2px;padding-top:0;border:0}.idea.fixing #panel{margin-top:auto;padding-top:3px;gap:5px}.idea.fixing .ask{font-size:14px}.idea.fixing .chips button{min-height:44px;padding:0 2px;font-size:14px;white-space:nowrap}.idea.fixing .more button{min-height:44px}#grades button{min-height:58px}#grades .sg{width:22px;height:22px;margin-bottom:2px}}
+
 /* ---- パソコン　左：章　まん中：全部の文　右：印と直し方 ---- */
 @media(hover:hover) and (pointer:fine){ /* マウスを乗せた時の手ごたえと、細いスクロールの棒 */
 button:not(:disabled):hover{background-image:linear-gradient(color-mix(in srgb,var(--press) 50%,transparent) 0 0)}button:active:not(:disabled):hover{background-image:linear-gradient(var(--press) 0 0)}
@@ -233,6 +248,11 @@ main:fullscreen #toast{grid-area:1/1;align-self:start;justify-self:center;margin
 #pic{position:relative}#pic .near{position:absolute;bottom:0;left:126px;width:300px}#pic .near button{min-height:44px;font-size:15px} /* 時刻と「1倍」の間のあいた所に出す（出しても、下の文が動かない） */
 @media(max-width:1180px),(max-height:640px){#pic .near{inset:auto 16px 0;width:auto;background:var(--bg)}}
 main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
+.idea #pic{display:block;max-width:min(100%,calc(46vh*16/9 + 32px));margin:0 auto}.idea .frame{max-height:46vh}.idea #items{padding:10px 16px 0}.idea #items>*{max-width:640px;margin-inline:auto}.idea #items::after{height:24px}
+.idea #items h3{padding:4px 0 8px;font-size:26px}.idea #items .story,.idea #items .ochi{font-size:19px}
+.idea nav button{justify-content:flex-start}.idea nav .sg{width:18px;height:18px;color:var(--sub);position:relative;top:3px}.idea.fixing #grades{display:grid}.idea #card>:is(.k,.story,.ochi,.prev){display:none}.idea #items .prev{margin:0 auto 6px}
+#grades kbd{display:block!important;width:20px;margin:5px auto 0}.idea #grades button{min-height:84px}
+.vs .rows{grid-template-columns:repeat(2,minmax(0,1fr))}.two kbd{margin:0 8px 0 0}
 .sheet{--t:max(24px,calc(50vh - 340px));margin:var(--t) auto auto;max-height:calc(100vh - var(--t) - 24px)} /* 上の場所を決めておく（中を開いても、下へだけのびる） */
 #news,#list{height:min(680px,calc(100vh - var(--t) - 24px))}#news .sb,#list .sb{flex:1}
 .sheet .hd .top{padding-left:20px}.sheet .sb{padding-inline:20px}.finbox{padding-inline:20px}
@@ -255,6 +275,9 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 <button class="keep" data-v="keep" disabled>このまま<kbd>1</kbd></button>
 <button class="fix" data-v="fix" disabled>直す<kbd>2</kbd></button>
 <button class="unsure" data-v="unsure" disabled>迷う<kbd>3</kbd></button>
+</div>
+<div id="grades">
+<button data-v="want" disabled></button><button data-v="maybe" disabled></button><button data-v="near" disabled></button><button data-v="no" disabled></button>
 </div>
 <div id="move"><button id="back">前へ<kbd>←</kbd></button><button id="pos" aria-haspopup="dialog"></button><button id="cancel">やめる</button><button id="next">次へ<kbd>→</kbd></button></div>
 </div></footer>
@@ -326,7 +349,7 @@ let trouble='',danger=false,info='';
 function warn(t,bad=false){trouble=t||'';danger=bad;saveState()} // bad：本人がすることのある時だけ、赤で出す
 function saveState(){
   const n=Object.keys(dirty).length,s=$('save'),old=D&&latest(D.id);
-  s.className=danger?'bad':'';s.textContent=trouble||info||(n&&!GH&&ready?'保存しています…':old?`前の版（${D.kind}_${D.ver}）です`:'');
+  s.className=danger?'bad':'';s.textContent=trouble||info||(n&&!GH&&ready?'保存しています…':old?isAn()?'前の案です':`前の版（${D.kind}_${D.ver}）です`:'');
   s.hidden=!s.textContent;
 }
 // この端末に覚えておくこと（どこまで見たか など）
@@ -524,11 +547,12 @@ function go(i,seek=true){
 const stay=()=>setLast(l=>{l.id=D.id;l[D.id]=items[cur].id;if(moved)l['t'+D.id]=new Date().toISOString()});
 function step(d){
   if(!D)return;$('toast').hidden=true;if(peek>=0)return go(peek);
+  if(isAn()&&d>0&&fixing())return nextAn();
   for(let i=cur+d;i>=0&&i<items.length;i+=d)if(pass(items[i]))return go(i);
   if(d<0)toast('ここが最初です');else if(back1)shut($('one'));else openList(true); // 最後まで来たら、一覧を出す
 }
 $('pic').onclick=e=>{ // 台本：上の枠を押すと、「画面」に印をつけるカード。もう一度押すと、もとのセリフへ
-  if(!D||D.video||PC.matches||e.target.closest('a'))return;
+  if(!D||D.video||isAn()||PC.matches||e.target.closest('a'))return;
   const it=items[cur],p=cur;
   if(it.kind==='screen')go(peek>=0?peek:Math.min(cur+1,items.length-1));
   else{go(items.indexOf(it.scene.items[0]));peek=p}
@@ -540,6 +564,7 @@ let late=''; // 流しながら「直す」を押した文（前後の文へ移�
 const LATE=1.3; // 動画を見ていて「変だ」と思ってから押すまでの秒
 function judge(v){
   if(!D||!ready&&!localOnly||D.video&&v==='keep')return;
+  if(isAn())return judgeAn(v);
   const on=live(),t=on?Math.max(0,V.currentTime-LATE*V.playbackRate):0,i=on?lineAt(t):cur,it=items[i],k=m(it),vt=on?{vt:Math.round(t*10)/10}:{};
   if(PC.matches&&it.row){const I=$('items'),y=it.row.offsetTop-I.scrollTop;if(y<0||y+it.row.offsetHeight>I.clientHeight)I.i=''} // 先を読んでから押した時：印を付けた文を、見える所へ戻す
   if(v==='fix'){
@@ -557,7 +582,7 @@ function judge(v){
 }
 function cancel(){ // 直すのをやめる：押す前の印に戻す（選んだ案と理由は残す。まちがえて押しても、もう一度「直す」で元どおり）
   const it=items[cur],b=before?.k===key(it)?before.o:null;
-  put(it,{verdict:b?.verdict||null});edit=null;draw();toast('「直す」をやめました');
+  put(it,{verdict:b?.verdict||null});edit=null;draw();toast(isAn()?'「おしい」をやめました':'「直す」をやめました');
 }
 function undo(){
   const h=hist.pop();if(!h)return;
@@ -570,22 +595,23 @@ function undo(){
 /* ---- 表示 ---- */
 let back1=null; // 「全体」「一覧」から開いた、1つの文の画面
 let drag=false; // 動画の線をなぞっている間
-const fixNow=k=>k.verdict==='fix'&&!live()&&!drag; // 直す画面を出す時
+const fixNow=k=>(k.verdict==='fix'||k.verdict==='near')&&!live()&&!drag; // 直す画面を出す時
 function draw(){
-  const it=items[cur],sc=it.scene,k=m(it),ask=asking(),fx=fixNow(k)&&!ask,vid=!!D.video,run=items.filter(pass),n=run.findIndex(x=>items.indexOf(x)>=cur)+1||run.length;
-  $('pos').replaceChildren(el('b',{textContent:'全体'}),vid&&!PC.matches?'':el('small',{},filter==='diff'?el('i',{},'変わった所 '):null,`${n}／${run.length}`));$('pos').tabIndex=PC.matches?-1:0;
-  const pk=count2('fix')+count2('unsure');$('openlist').textContent=pk?`一覧 ${pk}`:'一覧';$('openlist').setAttribute('aria-label',`一覧　直す所と迷う所 ${pk}か所`);
-  for(const b of $('verdicts').children){b.disabled=!ready&&!localOnly;b.setAttribute('aria-pressed',k.verdict===b.dataset.v)}
+  const it=items[cur],sc=it.scene,k=m(it),ask=asking(),fx=fixNow(k)&&!ask,vid=!!D.video,idea=isAn(),run=items.filter(pass),n=run.findIndex(x=>items.indexOf(x)>=cur)+1||run.length;
+  $('pos').replaceChildren(idea?'':el('b',{textContent:'全体'}),vid&&!PC.matches?'':el('small',{},filter==='diff'?el('i',{},'変わった所 '):null,`${n}／${run.length}`));$('pos').tabIndex=PC.matches||idea?-1:0;
+  const pk=count2('fix')+count2('unsure');$('openlist').textContent=pk?`一覧 ${pk}`:'一覧';$('openlist').setAttribute('aria-label',idea?'一覧':`一覧　直す所と迷う所 ${pk}か所`);
+  if(idea)for(const b of $('grades').children)if(b.t!==D){b.t=D;b.replaceChildren(sign(b.dataset.v),an().v[b.dataset.v],el('kbd',{textContent:'1234'['want maybe near no'.split(' ').indexOf(b.dataset.v)]}))}
+  for(const b of $(idea?'grades':'verdicts').children){b.disabled=!ready&&!localOnly;b.setAttribute('aria-pressed',k.verdict===b.dataset.v)}
   const say=(b,t,kb)=>{b.firstChild.data=t;b.lastChild.textContent=kb},run1=!!V&&!V.paused;
   say($('back'),!vid?'前へ':fx?part>=0&&run1?'止める':'聞き直す':'5秒もどす',fx&&vid?'':'←');
   say($('next'),back1?'できた':!vid?'次へ':fx?'続きを見る':run1?'止める':'再生',vid?'Space':'→');$('next').classList.toggle('go',vid&&!run1&&!ask);
-  for(const[c,v]of[['fixing',fx],['late',fx&&late===key(it)],['typing',!!edit],['video',vid],['tight',!vid&&(!!it.cands.length||!sc.img)]])B.classList.toggle(c,v);
+  for(const[c,v]of[['fixing',fx],['late',fx&&late===key(it)],['typing',!!edit],['video',vid],['idea',idea],['tight',!vid&&!idea&&(!!it.cands.length||!sc.img)]])B.classList.toggle(c,v);
   if(back1){$('ot').textContent=(fx?'直す　':'')+label(it);$('ot').style.color=fx?'var(--fix)':''}
   if(PC.matches)drawPC(it);
   if(vid)drawLine();
   else if($('pic').dataset.s!==sc.id){
     $('pic').dataset.s=sc.id;
-    $('pic').replaceChildren(el('div',{className:'frame'},sc.img?pic(sc.img,sc.text):[el('button',{className:'to',textContent:'画面の予定'}),sc.tag?el('span',{className:'tag',textContent:sc.tag}):null,el('p',{},rich(sc.text,sc.prev))]),
+    if(idea)$('pic').replaceChildren(thumb(it)||'');else $('pic').replaceChildren(el('div',{className:'frame'},sc.img?pic(sc.img,sc.text):[el('button',{className:'to',textContent:'画面の予定'}),sc.tag?el('span',{className:'tag',textContent:sc.tag}):null,el('p',{},rich(sc.text,sc.prev))]),
       sc.img?el('p',{id:'cap',className:'sub',textContent:sc.img.note}):'');
   }
   if(document.activeElement?.tagName==='TEXTAREA'&&$('card').dataset.i===it.id)return; // 書いている途中は、書き直さない
@@ -600,6 +626,7 @@ new ResizeObserver(()=>{ // 窓の大きさが変わった時：今の文が見�
 }).observe($('items'));
 let hold=false; // 文を押した時は、その文を動かさない
 function drawPC(it){
+  if(isAn())return drawAnPC(it);
   const N=$('nav'),I=$('items');
   if(I.d!==D){
     I.d=D;I.i='';const out=[],nav=[];let c;
@@ -630,8 +657,19 @@ function inside(x,now){
   const k=m(x),t=!now&&k.verdict==='fix'&&k.newText?.trim();
   return[two(k)?el('em',{textContent:t?'直す（新しい文）':NAME[k.verdict]}):isNew(x)?el('em',{textContent:'prev'in x||x.also?'変わった所':`前の版で「${NAME[past(x).verdict]}」`}):null,x.kind==='screen'?'画面：':null,...(t?[soft(t)]:rich(x.text,x.prev))].filter(Boolean);
 }
+// 書いている間の入力らん（edit が own なら直す文、note ならひとこと）
+function writer(it,k,redraw,hint='例：もっと驚きが伝わるように'){
+  const own=edit==='own',end=()=>{if(!edit)return;edit=null;redraw();if(!PC.matches)scrollTo(0,0)}; // キーボードが閉じたあと、画面がずれたままにならないように
+  const a=el('textarea',{id:own?'own':'note',rows:own?5:3,value:own?(k.newText||k.mine||it.text):(k.note||'').trim(),placeholder:own?'':hint});
+  a.setAttribute('aria-label',own?'自分で書く':'ひとこと');
+  a.oninput=()=>{const t=bare(a.value),w=!!t.trim();put(it,{verdict:k.verdict,...(own?{mine:t,own:w,pick:w?'自分で書いた':'',newText:w?t:''}:{note:t})},700,false)};
+  a.onkeydown=e=>{if(!e.isComposing&&(e.key==='Escape'||e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();e.stopPropagation();a.blur();end();$(own?'ownbtn':'notebtn')?.focus()}};
+  a.onblur=()=>setTimeout(()=>{if(document.activeElement!==a&&a.isConnected)end()},200);
+  return el('div',{id:'panel'},a,el('button',{id:'done',textContent:'できた',onclick:()=>{a.blur();end()}}));
+}
 const redrawFor=it=>()=>{draw();drawCard(it,m(it))};
 function drawCard(it,k){
+  if(isAn())return drawIdea(it,k);
   const C=$('card'),sel=root.classList.contains('kb')&&C.dataset.i===it.id&&C.contains(document.activeElement)&&document.activeElement.dataset.k;C.dataset.i=it.id;
   const ask=asking(),redraw=redrawFor(it),fx=fixNow(k)&&!ask;
   const sp=s=>D.video&&s?s.replaceAll('　',' '):s; // 全角の空きは、行の終わりに来ると、まん中ぞろえがずれる。行の終わりで消える空きにして、幅は CSS で合わせる
@@ -647,13 +685,7 @@ function drawCard(it,k){
   if(two(ps)&&!marks[key(sc)]?.verdict)note(`この画面は、前に「${NAME[ps.verdict]}」にした所です。直ったか、見てください${why(ps)}`);
   if(ask)out.push(askTour());
   if(k.verdict==='fix'&&edit){ // 書いている間は、元の文と入力らんだけ
-    const own=edit==='own',end=()=>{if(!edit)return;edit=null;redraw();if(!PC.matches)scrollTo(0,0)}; // キーボードが閉じたあと、画面がずれたままにならないように
-    const a=el('textarea',{id:own?'own':'note',rows:own?5:3,value:own?(k.newText||k.mine||it.text):(k.note||'').trim(),placeholder:own?'':'例：もっと驚きが伝わるように'});
-    a.setAttribute('aria-label',own?'自分で書く':'ひとこと');
-    a.oninput=()=>{const t=bare(a.value),w=!!t.trim();put(it,{verdict:'fix',...(own?{mine:t,own:w,pick:w?'自分で書いた':'',newText:w?t:''}:{note:t})},700,false)};
-    a.onkeydown=e=>{if(!e.isComposing&&(e.key==='Escape'||e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();e.stopPropagation();a.blur();end();$(own?'ownbtn':'notebtn')?.focus()}};
-    a.onblur=()=>setTimeout(()=>{if(document.activeElement!==a&&a.isConnected)end()},200);
-    out.splice(0,out.length,t,el('div',{id:'panel'},a,el('button',{id:'done',textContent:'できた',onclick:()=>{a.blur();end()}})));
+    out.splice(0,out.length,t,writer(it,k,redraw));
   }else if(fx){
     const mine=(k.own?k.newText:k.mine||'').trim(),said=(k.note||'').trim(),p=el('div',{id:'panel'});
     const btn=(o,label,text)=>{const b=el('button',o,label?el('b',{textContent:label}):null,text);return b};
@@ -781,11 +813,99 @@ function tourTick(){
   if(!tour.length){tour=null;V.pause();openList('直した所は、これで全部です。');return}
   const a=items[tour[0]].start-.8;if(a>V.currentTime)V.currentTime=a;
 }
+/* ---- 案えらび（D.kind が「案」の時だけ動く）----
+   1つの案が1枚。4段階を押すと次へ進み、「作りたい」が2つ以上なら、2つずつくらべて1つに決める */
+const SIGN={want:'<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="4.500"/>',maybe:'<circle cx="12" cy="12" r="9"/>',near:'<path d="M12 3.500 21.500 20h-19z"/>',no:'<path d="M4.500 4.500l15 15M19.500 4.500l-15 15"/>'};
+const sign=v=>{const n=el('i',{className:'sg'});if(v)n.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[v]}</svg>`;return n};
+// 選ぶ物の種類ごとの言葉（何も書いていなければ、動画の案）
+const AN={
+  動画:{v:{want:'作りたい',maybe:'いいかも',near:'おしい',no:'なし'},ask:'どこを直したら、作りたい？',why:['インパクト','オチ','題材','題名'],vs:'どっちを先に作る？',win:'つぎに作る',next:'そのつぎに作る',none:'作りたい案は、なし',go:'台本を作ります'},
+  題名:{v:{want:'これがいい',maybe:'いいかも',near:'おしい',no:'なし'},ask:'どこを直したら、よくなる？',why:['インパクト','言い方','長さ','中身'],vs:'どっちがいい？',win:'この題名にする',next:'その次にいい',none:'いい題名は、なし',go:'この題名で進めます'},
+  サムネ:{v:{want:'これがいい',maybe:'いいかも',near:'おしい',no:'なし'},ask:'どこを直したら、よくなる？',why:['インパクト','文字','絵','色'],vs:'どっちがいい？',win:'このサムネにする',next:'その次にいい',none:'いいサムネは、なし',go:'このサムネで進めます'}};
+const isAn=()=>D?.kind==='案',an=()=>AN[D.sort]||AN.動画,grade=it=>marks[key(it)]?.verdict||'';
+const unrated=()=>items.filter(x=>!grade(x));
+// 「作りたい」（なければ「いいかも」）の中から、1つに決める。ここまでの結果は合図と同じ場所（pick-作品）に置き、途中で閉じても続きから
+let cmp0={};
+const cmp=()=>db?.peek?.('pick-'+D.id)||(cmp0.work===D.id?cmp0:{});
+function duel(){
+  const g=v=>items.filter(x=>grade(x)===v),a=g('want'),G=a.length?a:g('maybe'),c=cmp(),w=G.find(x=>x.id===c.win),seen=w?G.filter(x=>x===w||c.seen?.includes(x.id)):[],rest=G.filter(x=>!seen.includes(x));
+  if(G.length<2)return{win:G[0]};
+  if(w)return rest.length?{a:w,b:rest[0],seen,n:seen.length,all:G.length-1}:{win:w};
+  return{a:G[0],b:G[1],seen:[],n:1,all:G.length-1};
+}
+function judgeAn(v){
+  const it=items[cur],k=m(it);
+  if(v==='near'){
+    if(k.verdict!=='near'){before={k:key(it),o:marks[key(it)]||{}};put(it,{verdict:'near'})}
+    draw();$('card').scrollTop=0;return;
+  }
+  if(k.verdict!==v)put(it,{verdict:v});
+  draw();nextAn();
+}
+let ret=false; // 「一覧」から開いて、選び直している
+function nextAn(){ // つぎの、まだ決めていない案へ。なければ、2つをくらべるか、結果を出す
+  const j=ret?-1:items.findIndex((x,i)=>i>cur&&!grade(x));
+  if(j>=0)go(j);else openList(true);
+}
+const mae=s=>{const o=s.again&&marks[s.again];return o?.verdict?el('p',{className:'prev',textContent:`前に「${an().v[o.verdict]}」にした案を直しました${o.reasons?.length?`（${o.reasons.join('、')}）`:''}`}):null};
+function drawIdea(it,k){
+  const C=$('card'),s=it.scene,A=an(),near=k.verdict==='near',redraw=redrawFor(it),t=el('p',{id:'text',textContent:it.text});
+  const sel=root.classList.contains('kb')&&C.dataset.i===it.id&&C.contains(document.activeElement)&&document.activeElement.dataset.k;C.dataset.i=it.id;
+  const out=[near||s.tag?el('div',{className:'k'},el('strong',{},...(near?[sign('near'),A.v.near+'　']:[]),s.tag||'')):null,t,
+    mae(s),
+    s.story?el('p',{className:'story',textContent:s.story}):null,
+    s.ochi?el('p',{className:'ochi'},el('small',{textContent:'オチ'}),s.ochi):null].filter(Boolean);
+  if(near&&edit)out.splice(0,out.length,t,writer(it,k,redraw,A.ask));
+  else if(near){
+    const said=(k.note||'').trim(),write=()=>{edit='note';redraw();const a=$('note');a.focus();a.setSelectionRange(a.value.length,a.value.length)};
+    out.push(el('div',{id:'panel'},el('p',{className:'ask',textContent:A.ask}),
+      el('div',{className:'chips',role:'group','aria-label':A.ask},A.why.map(w=>{const on=!!k.reasons?.includes(w);return el('button',{'data-k':'r'+w,'aria-pressed':on,textContent:w,onclick:()=>{const r=m(it).reasons||[];put(it,{reasons:on?r.filter(x=>x!==w):[...r,w]});redraw()}})})),
+      said?el('div',{className:'opts'},el('button',{id:'notebtn','data-k':'note',onclick:write},el('b',{textContent:'ひとこと'}),said)):el('div',{className:'more'},el('button',{id:'notebtn','data-k':'note',textContent:'自分の言葉で書く',onclick:write}))));
+  }
+  C.replaceChildren(...out);
+  if(sel)C.querySelector(`[data-k="${sel}"]`)?.focus();
+}
+const thumb=(x,c='')=>x.scene.img?el('div',{className:'frame '+c},pic(x.scene.img,'サムネのイメージ')):null;
+function drawAnPC(it){ // パソコン：左に案の一覧、まん中に今の案
+  const N=$('nav'),I=$('items'),s=it.scene;I.d=null;I.i='';
+  N.replaceChildren(...items.map((x,i)=>{const b=el('button',{'aria-current':x===it,tabIndex:x===it?0:-1,onclick:()=>go(i)},sign(grade(x)),el('span',{textContent:x.text}));return b}));
+  N.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+  I.replaceChildren(...[s.tag?el('p',{className:'sub',textContent:s.tag}):null,el('h3',{textContent:it.text}),mae(s),s.story?el('p',{className:'story',textContent:s.story}):null,s.ochi?el('p',{className:'ochi'},el('small',{textContent:'オチ'}),s.ochi):null].filter(Boolean));I.scrollTop=0;
+}
+/* 一覧：2つをくらべる画面と、結果 */
+let vs=false,vsT=0;
+function drawAnList(){
+  const q=duel(),A=an(),L=$('list'),sb=L.querySelector('.sb');vs=vs&&!!q.b;L.classList.toggle('vs',vs);
+  $('lt').firstChild.data=vs?A.vs:'一覧';$('lsum').textContent=vs?`${q.n}／${q.all}`:'';$('how').hidden=true;$('only').hidden=true;$('copybox').hidden=true;
+  if(vs){
+    const p=q.a.id+q.b.id;if($('rows').dataset.p===p)return drawFin();$('rows').dataset.p=p; // 同じ2つなら、描き直さない（押している途中のボタンを消さない）
+    const pick=x=>e=>{
+      if(e.timeStamp-vsT<450)return;vsT=e.timeStamp; // 続けて押した2回目は、次の2つに当たるので受けない
+      const o={work:D.id,win:x.id,seen:[...new Set([...q.seen,q.a,q.b].map(y=>y.id))]};cmp0=o;db?.doc('state/pick-'+D.id).set(o).catch(()=>{});
+      e.currentTarget.setAttribute('aria-pressed',true);setTimeout(()=>{if($('list').open)drawAnList()},calm()?0:180);
+    };
+    $('rows').replaceChildren(...[q.a,q.b].map((x,i)=>el('button',{className:'two',onclick:pick(x)},thumb(x),el('span',{},el('kbd',{textContent:i+1}),soft(x.text)))));
+    sb.scrollTop=0;drawFin();return;
+  }
+  $('rows').dataset.p='';
+  const row=x=>{const k=marks[key(x)]||{},v=k.verdict||'',w=[...(k.reasons||[]),k.note?.trim()].filter(Boolean);
+    return el('button',{className:'an',onclick:()=>{shut(L);ret=true;document.activeElement?.blur();go(items.indexOf(x))}},sign(v),el('span',{},soft(x.text),el('small',{textContent:v==='want'?A.next:v==='maybe'?'とっておく':v==='near'?(w.length?`${w.join('、')} … 直して、もう一度出す`:'直して、もう一度出す'):v==='no'?'もう出さない':'まだ決めていない'})))};
+  const by=v=>items.filter(x=>x!==q.win&&grade(x)===v).map(row);
+  $('rows').replaceChildren(...[
+    q.win?el('div',{className:'win'},el('p',{className:'ask',textContent:A.win}),thumb(q.win),el('b',{textContent:q.win.text})):q.b?el('button',{id:'done',textContent:A.vs,onclick:()=>{vs=true;vsT=performance.now();drawAnList()}}):el('p',{className:'ask',textContent:unrated().length?'':A.none}),
+    ...['want','maybe','near','no',''].flatMap(by)]);
+  drawFin();
+}
+$('list').addEventListener('keydown',e=>{if(!vs||!isAn())return;const i={1:0,2:1,ArrowUp:0,ArrowLeft:0,ArrowDown:1,ArrowRight:1}[e.key];if(i===undefined||e.repeat)return;e.preventDefault();$('rows').children[i].click()});
+// まだ開いていない、新しい案（案を出してもらったら、次に開いた時に、すぐ選べるように）
+const anNew=()=>W.find(w=>w.kind==='案'&&!last()['s'+w.id]&&!latest(w.id));
 
 /* ---- 一覧 ---- */
 const rowText=(k,all)=>[all&&k.verdict==='fix'&&k.newText?`→ ${k.newText}（${k.pick}）`:'',k.verdict==='fix'&&k.reasons?.length?`理由：${k.reasons.join('、')}`:'',k.note?.trim()?`ひとこと：${k.note.trim()}`:''].filter(Boolean);
 const picked=()=>items.filter(x=>two(m(x))),sums=(f,u)=>[f?`直す ${f}`:'',u?`迷う ${u}`:''].filter(Boolean).join('　');
 function drawList(){
+  if(isAn())return drawAnList();
+  $('list').classList.remove('vs');$('lt').firstChild.data='一覧';$('how').hidden=false;
   const p=picked(),d=items.filter(isNew).length,f=count2('fix'),u=p.length-f,sb=$('list').querySelector('.sb'),y=sb.scrollTop;
   $('lsum').textContent=sums(f,u);
   $('how').textContent=soft(ended+'印のない所は、そのままにします。'+(p.some(x=>!m(x).newText&&!rowText(m(x)).length)?'直し方を選んでいない所は、Claudeが案を出します。':''));
@@ -802,7 +922,7 @@ const toTop=i=>{const b=$(i).querySelector('.sb');b.tabIndex=-1;b.focus();b.scro
 let ended=''; // 最後まで見た時の、ひとこと
 function openList(end=''){ // end：最後まで見たので、自動で開いた
   if(!D||$('list').open)return;V?.pause();ended=end===true?filter==='diff'?'変わった所は、これで全部です。':'最後まで見ました。':end;
-  $('copied').textContent='';finT=end?performance.now()+300:-1e4;drawList(); // 自分で開いた時は、すぐ押せる
+  $('copied').textContent='';finT=end?performance.now()+300:-1e4;vs=!!end;vsT=performance.now();ret=false;$('rows').dataset.p='';drawList(); // 自分で開いた時は、すぐ押せる
   $('list').showModal();toTop('list');
 }
 $('openlist').onclick=()=>openList();
@@ -822,7 +942,7 @@ function drawFin(){ // 一覧の下と、全体の終わりの両方
   const t=soft(wait?`${Math.max(1,Math.ceil((fin.end-Date.now())/1000))}秒後に送ります`
     :left==='bad'?at?LATER:'取り消しました'
     :sent&&left?'送っています'
-    :sent?`${when(at)} に見終わりました\nClaudeに「見終わった」と伝えると、直します`:'');
+    :sent?`${when(at)} に見終わりました\nClaudeに「見終わった」と伝えると、${isAn()?'\n'+(duel().win?an().go:'新しい案を出します'):'直します'}`:'');
   for(const b of document.querySelectorAll('.fin')){b.disabled=!db;b.classList.toggle('off',!!(wait||sent));b.textContent=wait||sent?'取り消す':'見終わった'}
   for(const p of document.querySelectorAll('.finmsg'))if(p.textContent!==t)p.textContent=t;
 }
@@ -889,7 +1009,7 @@ $('one').addEventListener('close',()=>{if(!$('one').open)endOne()});
 
 /* ---- 操作 ---- */
 const fixing=()=>B.classList.contains('fixing');
-$('verdicts').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)judge(b.dataset.v)};
+$('grades').onclick=$('verdicts').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)judge(b.dataset.v)};
 $('back').onclick=()=>{if(D)!D.video?step(-1):fixing()?again():hop(-5)};
 $('next').onclick=()=>{if(D)back1?shut($('one')):!D.video?step(1):fixing()?goon():playPause()};
 $('cancel').onclick=e=>{if(e.timeStamp-goT>600)cancel()}; // 移ってすぐは、「全体」のつもりで押した指が当たるので、受けない
@@ -912,7 +1032,7 @@ addEventListener('keydown',e=>{
   if(!D||document.querySelector('dialog[open]')||/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||e.altKey||e.isComposing)return;
   const z=e.key==='z'||e.key==='Z';if((e.ctrlKey||e.metaKey)&&(!z||e.shiftKey))return;
   if(tabbed&&e.key===' '&&document.activeElement?.tagName==='BUTTON')return;
-  const v=!!D.video,ud=d=>()=>inCard()?pick1(d):step(d),f={1:()=>judge('keep'),2:()=>{const f=document.fullscreenElement;judge('fix');if(fixing())f?document.addEventListener('fullscreenchange',()=>pick1(1),{once:true}):pick1(1)},3:()=>judge('unsure'),z:undo,Z:undo,
+  const v=!!D.video,A=isAn(),ud=d=>()=>inCard()?pick1(d):step(d),f={1:()=>judge(A?'want':'keep'),2:()=>{if(A)return judge('maybe');const f=document.fullscreenElement;judge('fix');if(fixing())f?document.addEventListener('fullscreenchange',()=>pick1(1),{once:true}):pick1(1)},3:()=>{judge(A?'near':'unsure');if(A)pick1(1)},...(A?{4:()=>judge('no')}:{}),z:undo,Z:undo,
     ArrowRight:()=>v?hop(5):step(1),ArrowLeft:()=>v?hop(-5):step(-1),ArrowDown:ud(1),ArrowUp:ud(-1),...(inCard()?{Escape:()=>document.activeElement.blur()}:document.activeElement===B&&fixing()?{Enter:()=>pick1(1)}:{}),...(v?{' ':()=>fixing()?goon():playPause()}:{})}[e.key];
   if(!f)return;e.preventDefault();if(!e.repeat||e.key.startsWith('Arrow'))f(); // 押しっぱなしで進むのは、矢印だけ
 });
@@ -941,6 +1061,11 @@ async function connect(){
 }
 // 印を読み終えたら：新しい版なら、変わった所だけを出して始める。別の端末でつけた印のほうが新しければ、そこから始める
 function begin(){
+  if(isAn()){ // 案：まだ決めていない物から。別の端末で終わっている案なら、もとの作品へ戻る
+    const n=first,i=items.findIndex(x=>!grade(x));first=false;if(moved)return;
+    if(n&&from0&&db.peek('done-'+D.id)?.at)return void open(from0,last()[from0]);
+    if(n)toast('新しい案が届きました');if(i>=0&&i!==cur)go(i);return;
+  }
   const i=items.findIndex(isNew),nw=first;
   if(moved){first=false;return}
   if(first&&!D.video&&i>=0){filter='diff';setLast(l=>{l['f'+D.id]='diff'});go(i)}
@@ -960,7 +1085,7 @@ async function open(id,at){
   if(V){V.pause();URL.revokeObjectURL(V.src);V=null}
   D=d;items=[];hist=[];tour=null;asked=false;part=-1;lastT=last()['t'+d.id]||'';setLast(l=>{l['s'+w.id]=1});
   for(const s of D.scenes){
-    s.items=[{kind:'screen',id:s.id,text:s.text,cands:s.cands,scene:s,prev:s.prev,from:s.from,was:s.was,also:s.also,start:s===D.scenes[0]?0:sec(s.lines[0]?.at||'0:00')},...s.lines.map(l=>({...l,kind:'line',scene:s,start:sec(l.at)}))];
+    s.items=[{kind:D.kind==='案'?'idea':'screen',id:s.id,text:s.text,cands:s.cands,scene:s,prev:s.prev,from:s.from,was:s.was,also:s.also,start:s===D.scenes[0]?0:sec(s.lines[0]?.at||'0:00')},...s.lines.map(l=>({...l,kind:'line',scene:s,start:sec(l.at)}))];
     if(!('prev'in s))delete s.items[0].prev;
     items.push(...s.items);
   }
@@ -973,18 +1098,20 @@ async function open(id,at){
   saveState();go(Math.max(0,i));return true;
 }
 // 同じ動画の、もっと新しい版（題名が変わっていても見つける）
-const latest=id=>{const w=W.find(x=>x.id===id);return w&&W.filter(x=>x.id.slice(0,3)===w.id.slice(0,3)&&x.kind===w.kind&&x.ver>w.ver).sort((a,b)=>b.ver-a.ver)[0]};
+const latest=id=>{const w=W.find(x=>x.id===id);return w&&W.filter(x=>x.id.slice(0,3)===w.id.slice(0,3)&&x.kind===w.kind&&x.sort===w.sort&&x.ver>w.ver).sort((a,b)=>b.ver-a.ver)[0]};
+let from0=''; // 新しい案を自動で開いた時の、もとの作品
 async function openNew(n){
+  const f=D?.id||last().id;
   if(!n||last()['s'+n.id]||!await open(n.id))return false;
-  first=true;moved=false;toast(`新しい版（${n.kind}_${n.ver}）を開きました`);if(ready)begin();return true;
+  first=true;moved=false;from0=f&&f!==n.id&&W.some(w=>w.id===f)?f:'';if(n.kind!=='案')toast(`新しい版（${n.kind}_${n.ver}）を開きました`);if(ready)begin();return true;
 }
 const count=w=>{const r=new RegExp(`^v${w.id}-s\\d+(-\\d+)?$`);return Object.entries(marks).filter(([k,x])=>r.test(k)&&two(x)).length};
 $('works').onclick=()=>{
   if(!D)return;V?.pause();
   $('wrows').replaceChildren(...W.map(w=>{
-    const now=w.id===D.id,n=now?picked().length:count(w),at=db?.peek?.('done-'+w.id)?.at;
-    const st=now?'いま見ています':latest(w.id)?'前の版':at?`${when(at)} に見終わりました`:last()['s'+w.id]||n?'途中':'まだ見ていません';
-    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:`${w.kind}_${w.ver}　${w.title}`}),el('small',{textContent:[st,n?`直す・迷う ${n}`:''].filter(Boolean).join('　')}),w.memo?el('small',{textContent:w.memo}):null)}));
+    const now=w.id===D.id,n=w.kind==='案'?Object.keys(marks).filter(k=>k.startsWith(`v${w.id}-s`)&&marks[k].verdict).length:now?picked().length:count(w),at=db?.peek?.('done-'+w.id)?.at;
+    const st=now?'いま見ています':latest(w.id)?w.kind==='案'?'前の案':'前の版':at?`${when(at)} に見終わりました`:last()['s'+w.id]||n?'途中':'まだ見ていません';
+    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:`${w.kind}_${w.ver}　${w.title}`}),el('small',{textContent:[st,n?w.kind==='案'?`決めた案 ${n}／${w.n}`:`直す・迷う ${n}`:''].filter(Boolean).join('　')}),w.memo?el('small',{textContent:w.memo}):null)}));
   $('pick').showModal();
 };
 addEventListener('hashchange',()=>{const id=location.hash.slice(2);if(D&&id!==D.id&&W.some(w=>w.id===id))open(id)});
@@ -1068,7 +1195,7 @@ async function renew(){
   try{const r=await get('updates.json');if(r.ok){const u=await r.json();if(U&&u[0]?.n>U[0]?.n)stale=true;U=u;bell()}}catch{}
   try{const r=await get('works.json');if(r.ok)W=await r.json()}catch{}
   if(busyNow())return;
-  if(stale)location.reload();else openNew(latest(D.id));
+  if(stale)location.reload();else await openNew(latest(D.id))||openNew(anNew());
 }
 // 台本を読み込めない時：わけと、次にすることを出し、つながったら自動で開く
 let starting=false;
@@ -1084,7 +1211,7 @@ async function start(h){
   try{const r=await get('works.json');if(!r.ok)throw 0;W=await r.json()}catch{return failed(h)}
   const l=last(),id=[h?.id,location.hash.slice(2),l.id].find(x=>W.some(w=>w.id===x))||W[0].id;
   if(h){moved=true;if(h.dirty){Object.assign(dirty,h.dirty);Object.assign(marks,h.dirty)}}
-  if(!(GH&&!h&&await openNew(latest(id))))await open(id,h?.id===id?h.at:l[id]);
+  if(!(GH&&!h&&(await openNew(latest(id))||await openNew(anNew()))))await open(id,h?.id===id?h.at:l[id]);
   if(!D)return failed(h);
   warn('');window.claude?.hot?.snapshot(()=>({id:D.id,at:items[cur].id,dirty}));
   connect();news();if(GH)navigator.storage?.persist?.().catch(()=>{}); // 空きが少ない時に、控えと鍵を消されにくくする
