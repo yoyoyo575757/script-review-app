@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yHYjZDWbjIKK1htKQDxKQyyA6TxSBblos2zc8gdpsn8='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="d80833171d91"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MWka+cqBPbCpdOj37l+HYXLZI33JYIKOeIsdpxpkeEg='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="cc176209c55a"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -161,6 +161,7 @@ body:not(.fixing) #card:has(#text.dup){display:none}}
 #wbody .fix,#wbody .unsure{background:color-mix(in srgb,var(--c) 9%,var(--card))}
 #wbody .s{font-size:14px;line-height:1.5;color:var(--sub);margin-top:12px}
 #wbody [aria-current=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+#upd{width:100%;min-height:50px;margin-top:12px;font-weight:600}
 #fin{width:100%;min-height:52px;margin-top:14px;background:var(--ink);color:var(--bg);font-weight:600}
 #key{margin:auto}#key input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 #key button{width:100%;min-height:52px;margin-top:10px;background:var(--ink);color:var(--bg);font-weight:600}#keymsg{color:var(--fix);min-height:1.6em;margin:8px 0 0}
@@ -190,7 +191,7 @@ body:not(.fixing) #card:has(#text.dup){display:none}}
 <dialog id="pick" aria-labelledby="pt"><div class="top"><h2 id="pt">確認するものを選ぶ</h2><button id="closepick">閉じる</button></div><div class="rows" id="wrows"></div><div id="look" role="group" aria-label="画面の明るさ"><button data-l="light">ライト</button><button data-l="dark">ダーク</button><button data-l="">自動</button></div><p id="appbox" hidden><button id="app">アプリとして入れる</button> <small id="appmsg" role="status">専用の窓とアイコンで開けるようになります</small></p></dialog>
 <dialog id="key" aria-labelledby="kt"><h2 id="kt">鍵を貼ってください</h2><p class="sub">GitHubで作った鍵です。この端末だけに残ります。</p><form id="kf"><input id="kv" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="鍵"><p id="keymsg" role="status"></p><button id="kgo">はじめる</button></form></dialog>
 <dialog id="whole" aria-labelledby="wt"><div class="top"><h2 id="wt">全体</h2><select id="chap" aria-label="章を選ぶ"></select><button id="closewhole">閉じる</button></div><div id="wbody" tabindex="-1"></div></dialog>
-<dialog id="news" aria-labelledby="nt"><div class="top"><h2 id="nt">お知らせ</h2><button id="closenews">閉じる</button></div><div id="nrows"></div></dialog>
+<dialog id="news" aria-labelledby="nt"><div class="top"><h2 id="nt">お知らせ</h2><button id="closenews">閉じる</button></div><div id="nrows"></div><button id="upd" hidden>最新にする</button></dialog>
 <dialog id="list" aria-labelledby="lt"><div class="top"><h2 id="lt">直す所・迷う所</h2><button id="closelist">閉じる</button></div>
 <p class="sub" id="how">見終わったら、Claudeに「見終わった」と伝えてください。印のない所は、そのままにします。</p>
 <div class="rows" id="rows"></div>
@@ -663,6 +664,12 @@ $('bell').onclick=()=>{
   $('news').showModal();
   if(db&&seen!==null&&U.some(u=>u.n>seen)){seen=Math.max(...U.map(u=>u.n));bell();db.doc('state/bell').set({seen}).catch(()=>{})}
 };
+$('upd').hidden=!GH;
+$('upd').onclick=async()=>{ // ページも台本も印も、いちばん新しいものを読み直す
+  const b=$('upd');b.disabled=true;b.textContent='読み直しています';
+  try{const r=await fetch('./',{cache:'reload'});if(!r.ok)throw 0;sessionStorage.upd=1;location.reload()}
+  catch{b.disabled=false;b.textContent='つながりませんでした。もう一度押す'}
+};
 $('closenews').onclick=()=>$('news').close();
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{ // 外側を押しても閉じる
   const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()});
@@ -704,6 +711,7 @@ async function start(h){
   if(!D)return;
   window.claude?.hot?.snapshot(()=>({id:D.id,at:items[cur].id,dirty}));
   connect();setupApp();news();
+  try{if(sessionStorage.upd){delete sessionStorage.upd;toast('最新になりました')}}catch{}
 }
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
