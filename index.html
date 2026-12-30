@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rLs2ioUPp7VGpATl00oCimHjT6ECX8fowYDMm8SM3/Q='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="d1be9e44a6b0"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3J1YbhNHbXlowO5YBjGdJDS5JompITBFc4BlOEu011g='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="7372fecbc769"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -152,8 +152,8 @@ dialog{max-height:calc(100% - 2*max(24px,var(--top)))} /* iPhoneのアプリで�
 .sheet .sb{overflow:auto;overscroll-behavior:contain;padding:16px 18px 22px}.sheet h2{font-size:18px}
 .grab{display:none}.x{width:44px;padding:0;flex:none;display:grid;place-items:center;color:var(--sub)}
 @media(max-width:999px),(max-height:559px){ /* 勉強アプリと同じ：下からせり上がり、上のつまみを下げると閉じる */
-.sheet{width:100%;max-width:min(100%,760px);margin:auto auto 0;border-radius:22px 22px 0 0;max-height:calc(100% - var(--top) - var(--blur) - 6px)}
-#news,#list{top:calc(var(--top) + var(--blur) + 6px);bottom:0;height:auto;max-height:none;margin-block:0} /* 上と下の場所を決めておく（中を開いても動かない。時計の下にもぐらない） */
+.sheet{width:100%;max-width:min(100%,760px);margin:auto auto 0;border-radius:22px 22px 0 0;max-height:calc(100% - var(--top) - max(20px,var(--blur) + 6px))}
+#news,#list{top:calc(var(--top) + max(20px,var(--blur) + 6px));bottom:0;height:auto;max-height:none;margin-block:0} /* 上と下の場所を決めておく（中を開いても動かない。時計の下にもぐらない） */
 .sheet .sb{flex:1}
 .sheet[open]{animation:up .44s cubic-bezier(.22,1,.36,1)}.sheet .hd{touch-action:none}
 .sheet .sb{padding-bottom:max(30px,calc(env(safe-area-inset-bottom,0px) + 12px))}
@@ -180,7 +180,9 @@ body:not(.fixing) #card:has(#text.dup){display:none}}
 #wbody .s{font-size:14px;line-height:1.5;color:var(--sub);margin-top:12px}
 #wbody [aria-current=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
 #upd{width:100%;min-height:48px;margin-top:14px;font-weight:700;background:none;color:var(--keep)}
-#fin{width:100%;min-height:52px;margin-top:14px;background:var(--ink);color:var(--bg);font-weight:600}
+#finbox{flex:none;border-top:1px solid var(--line);padding:12px 18px max(18px,env(safe-area-inset-bottom,0px))}#finmsg{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--sub);text-align:center;white-space:pre-line}#finmsg:empty{display:none}
+#list .sb{padding-bottom:18px}@media(max-width:999px) and (pointer:coarse) and (min-height:600px){#finbox{padding-bottom:max(36px,env(safe-area-inset-bottom,0px))}}
+#fin{display:block;width:100%;min-height:52px;background:var(--ink);color:var(--bg);font-weight:600}#fin.off{background:var(--soft);color:var(--ink)}
 #key{margin:auto}#key input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 #key button{width:100%;min-height:52px;margin-top:10px;background:var(--ink);color:var(--bg);font-weight:600}#keymsg{color:var(--fix);min-height:1.6em;margin:8px 0 0}
 </style>
@@ -213,10 +215,9 @@ body:not(.fixing) #card:has(#text.dup){display:none}}
 <dialog id="list" class="sheet" aria-labelledby="lt"><div class="hd"><i class="grab"></i><div class="top"><h2 id="lt">直す所・迷う所</h2><button class="x" id="closelist" aria-label="閉じる"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><div class="sb">
 <p class="sub" id="how">見終わったら、Claudeに「見終わった」と伝えてください。印のない所は、そのままにします。</p>
 <div class="rows" id="rows"></div>
-<button id="fin" hidden>見終わった</button>
 <p><label for="filter">見る範囲</label> <select id="filter"><option value="all">すべて</option><option value="todo">印のない所</option><option value="diff" id="fdiff">変わった所</option></select></p>
 <details id="head" hidden></details>
-<p id="copybox"><button id="copy">文章としてコピー</button> <small id="copied" role="status"></small></p></div></dialog>
+<p id="copybox"><button id="copy">文章としてコピー</button> <small id="copied" role="status"></small></p></div><div id="finbox" hidden><p id="finmsg" role="status"></p><button id="fin">見終わった</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -284,7 +285,7 @@ const b64=t=>{let s='';for(const c of new TextEncoder().encode(t))s+=String.from
 const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 // Claudeのページの保存場所と同じ形で使えるようにしたもの。印は作品ごとに marks/作品.json へまとめる
 async function ghdb(){
-  const F={},sha={},wait=[],subs=[];let pend={},running=false,timer,loaded=false;
+  const F={},sha={},wait=[],subs=[];let pend={},running=false,timer,loaded=false,bad=false;
   try{pend=JSON.parse(localStorage.srpend||'{}')}catch{}
   const keep=()=>{try{localStorage.srpend=JSON.stringify(pend)}catch{}};
   const newer=(a,b)=>!b||(a.updatedAt||'')>=(b.updatedAt||'');
@@ -322,8 +323,8 @@ async function ghdb(){
   async function run(){
     if(running)return;running=true;
     const w=wait.splice(0);
-    try{for(const f of Object.keys(pend))await write(f);w.forEach(x=>x[0]());emit()}
-    catch(e){w.forEach(x=>x[1](e))}
+    try{for(const f of Object.keys(pend))await write(f);bad=false;w.forEach(x=>x[0]());emit()}
+    catch(e){bad=true;w.forEach(x=>x[1](e));clearTimeout(timer);timer=setTimeout(run,5000)}
     running=false;if(wait.length)later();
   }
   const later=()=>{clearTimeout(timer);timer=setTimeout(run,1200)}; // 続けて押した印は、まとめて1回で保存
@@ -331,8 +332,10 @@ async function ghdb(){
   await load();
   if(Object.keys(pend).length)later();
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Object.keys(pend).length)run()}else if(!running)load().catch(()=>{})});
+  addEventListener('online',()=>{if(Object.keys(pend).length)run()});
   const meta={fromCache:false};
   return{
+    peek:k=>pend.state?.[k]||F.state?.[k],left:k=>pend.state?.[k]?bad?'bad':'busy':'', // 合図の中身と、まだ送れていないか
     note:(k,v)=>{(pend[v.work]??={})[k]=v;keep()}, // 押した瞬間に、この端末へ控える
     doc:p=>{const[c,k]=p.split('/');return{
       set:v=>c==='state'?set('state',k,{...v,updatedAt:new Date().toISOString()}):set(v.work,k,v),
@@ -554,16 +557,32 @@ $('openlist').onclick=()=>{
   $('rows').replaceChildren(...(p.length?p.map(x=>el('button',{className:m(x).verdict,onclick:()=>{$('list').close();go(items.indexOf(x))}},el('b',{textContent:`${NAME[m(x).verdict]}　${label(x)}`}),el('br'),el(m(x).newText?'s':'span',{textContent:x.text}),...(rowText(m(x)).length||m(x).verdict!=='fix'?rowText(m(x)):['直し方は、まだ選んでいません']).flatMap(t=>[el('br'),t]))):[el('p',{textContent:'まだ、直す所も迷う所もありません。'})]));
   $('copybox').hidden=!localOnly; // 保存できる時は、Claudeが印を読めるので要らない
   $('fdiff').hidden=$('fdiff').disabled=!items.some(x=>'prev'in x);
-  $('fin').hidden=!GH;$('fin').disabled=!db;$('fin').textContent='見終わった';
+  finT=performance.now();drawFin();
   $('list').showModal();$('list').querySelector('.sb').scrollTop=0;
 };
-// 見終わった合図を保管場所に残す（GitHubで開いた時だけ）
+/* 見終わった合図（GitHubで開いた時だけ）。押してから10秒は送らない。送ったあとも取り消せる（at が空なら、まだ見終わっていない） */
 if(GH)$('how').textContent='印のない所は、そのままにします。';
-$('fin').onclick=async()=>{
-  const b=$('fin');b.disabled=true;b.textContent='送っています';
-  try{await db.doc('state/done-'+D.id).set({work:D.id,ver:D.ver,at:new Date().toISOString()});b.textContent='Claudeに渡しました'}
-  catch{b.textContent='送れませんでした。もう一度押す';b.disabled=false}
+let fin=null,finT=0; // fin：送るのを待っている合図。finT：続けて押したまちがいを受けないための時刻
+const when=t=>{const d=new Date(t),h=`${d.getHours()}:${pad(d.getMinutes())}`;return iso(d)===iso(new Date())?h:`${d.getMonth()+1}月${d.getDate()}日 ${h}`};
+function drawFin(){
+  $('finbox').hidden=!GH;if(!GH||!D)return;
+  const b=$('fin'),k='done-'+D.id,at=db?.peek(k)?.at,wait=fin?.id===D.id,left=db?.left(k),more=at?items.filter(x=>(marks[key(x)]?.updatedAt||'')>at).length:0,sent=!wait&&at&&!more;
+  b.disabled=!db;b.className=wait||sent?'off':'';b.textContent=wait||sent?'取り消す':'見終わった';
+  $('finmsg').textContent=wait?`${Math.max(1,Math.ceil((fin.end-Date.now())/1000))}秒後に送ります`
+    :left==='bad'?'つながったら、自動で送ります'
+    :sent&&left?'送っています'
+    :sent?`${when(at)} に見終わりました\nClaudeに「見終わった」と送ると、直します`
+    :at?`${when(at)} に見終わったあと、印を${more}つ変えています`:'';
+}
+function sendFin(){const f=fin;if(!f)return;clearInterval(f.timer);fin=null;setFin(f,new Date().toISOString())}
+const setFin=(f,at)=>{db.doc('state/done-'+f.id).set({work:f.id,ver:f.ver,at}).catch(()=>{}).finally(drawFin);drawFin()};
+$('fin').onclick=e=>{
+  if(!db||e.timeStamp-finT<700)return;finT=e.timeStamp;
+  if(fin?.id===D.id){clearInterval(fin.timer);fin=null;drawFin()}
+  else if($('fin').className)setFin({id:D.id,ver:D.ver},null);
+  else{if(fin)sendFin();fin={id:D.id,ver:D.ver,end:Date.now()+10000,timer:setInterval(()=>Date.now()>=fin.end?sendFin():drawFin(),250)};drawFin()}
 };
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sendFin()}); // 10秒の間にアプリをはなれたら、その場で送る
 $('closelist').onclick=()=>shut($('list'));
 $('copy').onclick=async()=>{
   const t=`${D.title}　台本_${D.ver}（${D.kind}）\n`+picked().map(x=>`【${NAME[m(x).verdict]}】${x.scene.lines[0]?.at||''}の${label(x)}：${x.text}\n${rowText(m(x)).map(s=>'　'+s+'\n').join('')}`).join('');
@@ -621,7 +640,7 @@ async function connect(){
     const got={};for(const d of s.docs)got[d.id]=d.data();
     marks={...got,...dirty};
     if(!s.metadata.fromCache&&!ready){ready=true;clearTimeout(slow);warn('');for(const k in dirty)flush(k);resume()}
-    saveState();draw();
+    saveState();draw();if($('list').open)drawFin();
   },()=>{db=null;fail('保存先とのつながりが切れました。ページを開き直してください。')});
 }
 // スマホとパソコンの行き来：別の端末でつけた印のほうが新しければ、そこから始める
