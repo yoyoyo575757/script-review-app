@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VluNPD1/iOZapAOExQ6npP3kF67Y8yK83cz5sRPCFVE='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="aa0fcdd3067c"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gl7g1w6fo+brKv+J+HgberXhDOcD9BMB8XmjY4XpN5M='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="51e3d7ccbfc0"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -951,7 +951,7 @@ function anPaint(){ // しるしと数だけを、いまの評価に合わせる
   if(!mode||!A)return;
   const n=v=>A.items.filter(x=>gr(x)===v).length,un=n('');
   for(const b of $('anfl').children){b.setAttribute('aria-pressed',b.v===af);if(SIGN[b.v]){b.lastChild.textContent=n(b.v);b.setAttribute('aria-label',`${word(b.v)} ${n(b.v)}`)}}
-  for(const{b,...x}of shown){const v=gr(x);if(!b||b.g===v)continue;b.g=v;const i=b.lastChild;i.hidden=!v;i.className='mk '+(CL[v]||'');i.replaceChildren(v?sign(v):'');b.classList.toggle('off',v==='no')}
+  for(const{b,...x}of shown){const v=gr(x);if(!b||b.g===v)continue;b.g=v;const i=b.lastChild;i.hidden=!v;i.className='mk '+(CL[v]||'');i.replaceChildren(v?sign(v):'');b.setAttribute('aria-label',x.text+(v?`　${word(v)}`:''));b.classList.toggle('off',v==='no')}
   $('ango').hidden=!un||!ready&&!localOnly||af!=='all'&&af!=='un';$('ango').textContent=`まだの案を見る　${un}`;
   buttons();
 }
@@ -998,8 +998,8 @@ function buttons(){
 let held=0; // 評価を押して、次へめくるまで（続けて押しても、次の案に付けない）
 function rate(v){
   const x=AL[ai];if(!x||!ready&&!localOnly||held)return;
-  if(gr(x)!==v)putTo(x.k,x.d,x,{verdict:v},0);
-  anPaint();
+  if(gr(x)===v){putTo(x.k,x.d,x,{verdict:null},0);anPaint();toast('まだに戻しました');return} // 付いている評価をもう一度押すと、取り消す
+  putTo(x.k,x.d,x,{verdict:v},0);anPaint();
   held=setTimeout(()=>{held=0;if(AL[ai]!==x||!$('idea').open)return;if(AL[ai+1])turn(1);else if(PC.matches)toast('最後の案です');else{shut($('idea'));toast('最後まで見ました')}},280);
 }
 $('ig').onclick=e=>{const b=e.target.closest('button');if(b)rate(b.dataset.v)};
