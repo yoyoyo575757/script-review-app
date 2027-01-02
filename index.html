@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aJHZW5Z3k30Kfj5ccNESkXs0TfjWrsYyB9K8aFpziIw='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="c8f1a7bdc636"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LFhvu4JVieyycWiy+rGufH0VxtEhWiftE0fthPK58wk='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="de6a5605d7b1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -220,7 +220,7 @@ footer{grid-row:2;padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}#ve
 #iv{flex:none;padding:12px 16px max(16px,env(safe-area-inset-bottom,0px))}
 #ig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#ig button{display:grid;place-items:center;align-content:center;gap:3px;min-height:66px;padding:0 2px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;color:var(--c)}#ig [aria-pressed=true]{background-color:var(--c);color:var(--card)}
 #im{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}#im button{min-height:52px;padding:0 4px}#iclose{line-height:1.25}#iclose :is(b,small){display:block}#iclose b{font-weight:600}#iclose small{font-variant-numeric:tabular-nums}
-@media(max-width:999px),(max-height:559px){#idea.memo :is(#iv,.ph,.st,.oc){display:none}#idea.memo #ipages{overflow:hidden}#idea.memo h2{font-size:20px;margin-top:0}#idea.memo .ft{margin-top:0!important}}
+@media(max-width:999px),(max-height:559px){#idea.memo :is(#iv,.ph,.st,.oc){display:none}#idea.memo #ipages{overflow:hidden}#idea.memo h2{font-size:20px!important;margin-top:0}#idea.memo textarea{max-height:26vh;max-height:26dvh}#idea.memo .ft{margin-top:0!important}}
 @media(max-width:999px) and (pointer:coarse) and (min-height:600px){#iv{padding-bottom:max(36px,env(safe-area-inset-bottom,0px))}}
 @media(max-width:999px) and (max-height:690px){.cd h2{font-size:20px}.st,.oc{font-size:15px}.ct{gap:9px;padding-top:10px}.cd .ph{max-height:24vh;max-height:24dvh;aspect-ratio:auto}.cd .ph img{object-fit:contain}}
 @media(max-height:559px) and (orientation:landscape){ /* 横向き：左にカード、右にボタン */
@@ -300,7 +300,8 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 @media(max-width:999px) and (orientation:portrait){body:not(.ideas,.video) header{box-shadow:inset 0 -3px var(--soft)}body:not(.video) header::after{display:block;content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--sumi,0)*100%);border-radius:0 2px 2px 0;background:var(--ink);transition:width .25s}body.typing header{box-shadow:none}body.typing header::after{display:none}}
 @media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) #move button:not(.go){background-color:transparent}body:not(.fixing):not(.video) #verdicts button{min-height:72px}body:not(.fixing):not(.video) #move{margin-top:4px}}
 @media(max-width:999px) and (orientation:portrait){#angrid:not(.tx){grid-template-columns:minmax(0,1fr);gap:22px}#angrid:not(.tx) .ph{border-radius:16px}#angrid:not(.tx) .nm{font-size:18px;font-weight:600;padding-top:9px}#angrid:not(.tx) .nt{font-size:15px}#angrid:not(.tx) .mk{width:30px;height:30px;margin-top:8px}#angrid:not(.tx) .mk .sg{width:26px;height:26px}}
-@media(max-width:999px) and (orientation:portrait){#idea .hd{position:absolute;z-index:1;left:0;right:0;background:none}#idea .grab{background:rgb(255 255 255/.9);box-shadow:0 0 0 1px rgb(0 0 0/.16)}#idea:not(.memo) .cd.ton{padding-top:16px}#idea.thumb:not(.memo) .cd:has(.ph){padding-top:24px} /* サムネは、絵をそのまま見て選ぶので、つまみも角も絵に重ねない */#idea{overflow:hidden}.pg{padding:0}.cd{border-radius:0}.ct{padding:20px 22px 14px}.cd h2{font-size:28px}.st,.oc{font-size:17px}}
+@media(max-width:999px) and (orientation:portrait){#idea .hd{position:absolute;z-index:1;left:0;right:0;background:none}#idea .grab{background:rgb(255 255 255/.9);box-shadow:0 0 0 1px rgb(0 0 0/.16)}#idea:not(.memo) .cd.ton{padding-top:16px}#idea.thumb:not(.memo) .cd:has(.ph){padding-top:24px} /* サムネは、絵をそのまま見て選ぶので、つまみも角も絵に重ねない */#idea{overflow:hidden}.pg{padding:0}.cd{border-radius:0}.ct{padding:20px 22px 14px}.cd h2{font-size:28px}.cd.mini h2{font-size:24px}.st,.oc{font-size:17px}}
+@media(max-width:999px) and (orientation:portrait) and (max-height:690px){.cd.mini h2{font-size:20px}.cd.mini :is(.st,.oc){font-size:15px;line-height:1.55}.cd.mini .ct{gap:8px;padding:12px 20px 6px}} /* 小さいスマホ：入りきらない案だけ */
 /* 2027-01-02 「いいね」で入れた物：12 案を大きく見る時のめくるボタンも字だけ／13 「直す」の時も字だけ／14 画面の予定をうすい灰色の地に／15 「確認・案」を同じ大きさに（上の帯の決まりにまとめた）／16 一覧にもうすい色 */
 @media(max-width:999px) and (orientation:portrait){#im button{background-color:transparent}#im{margin-top:4px}#ig button{min-height:72px}body.fixing:not(.video) #move button:not(#next){background-color:transparent}body:not(.video) #pic{padding-top:10px}body:not(.video) main .frame:not(:has(img)){border-color:transparent;background:light-dark(#f4f4f6,#1c1c1e)}body:not(.video) main #card{padding-top:8px} /* 上に足した6pxを、箱の下でつめる（長い文の字が小さくならないように） */#rows{padding-top:10px}#rows button{border:0!important;border-radius:14px!important;padding:12px 14px!important;margin-bottom:8px;background:color-mix(in srgb,var(--c,var(--sub)) 9%,var(--card))}}
 /* 「確認⇔案」を、なめらかに入れかえる：上の帯の物は、どちらの画面でも同じ場所。つまみだけがすべり、下は、前の画面の上に次の画面を重ねて出す（動きは、押して切りかえた時の .sw だけ） */
@@ -1062,16 +1063,19 @@ function show(i,smooth){
   clearTimeout(show.t);show.t=setTimeout(land,smooth?700:120);here();
 }
 const turn=d=>{if(AL[ai+d])show(ai+d,true)};
-function land(){const P=$('ipages'),i=Math.round(P.scrollLeft/(P.clientWidth||1));if(performance.now()>aim&&P.clientWidth&&i!==ai&&AL[i]){ai=i;here()}}
+let pw=0; // 並べた時の幅。向きが変わった直後（まだ並べ直していない時）は、「いまの案」を数え直さない
+function land(){const P=$('ipages'),w=P.clientWidth,i=Math.round(P.scrollLeft/(w||1));if(performance.now()>aim&&w&&w===pw&&i!==ai&&AL[i]){ai=i;here()}}
 $('ipages').onscroll=land;
 $('ipages').addEventListener('touchstart',()=>{aim=0},{passive:true});
-new ResizeObserver(()=>{const P=$('ipages');if(P.clientWidth&&AL[ai]){aim=performance.now()+80;P.scrollTo({left:ai*P.clientWidth,behavior:'instant'})}}).observe($('ipages')); // 向きを変えても、同じ案のまま
+new ResizeObserver(()=>{const P=$('ipages');pw=P.clientWidth;if(pw&&AL[ai]){aim=performance.now()+80;P.scrollTo({left:ai*pw,behavior:'instant'});lower()}}).observe($('ipages')); // 向きを変えても、同じ案のまま
+const lower=()=>{const w=$('ipages').clientWidth;for(let i=ai-1;i<ai+3;i++){const c=AL[i]?.c;if(c&&c.w!==w){c.w=w;c.classList.remove('mini');c.classList.toggle('mini',c.scrollHeight>c.clientHeight+1);c.classList.toggle('fit',c.scrollHeight<=c.clientHeight+1)}}}; // 下が切れる案だけ、題の字を少し下げる（となりの案も、めくる前に）
 function here(){ // いまの案と、となりの案の絵を出す
-  for(let i=ai-1;i<ai+3;i++){const x=AL[i];if(x?.s.img&&!x.c.on){x.c.on=1;x.c.firstChild.append(ill(x,()=>tint(x)))}}
+  buttons();lower(); // 下のボタンを先に出す（出す前に測ると、本当より広く数えてしまう）
+  for(let i=ai-1;i<ai+3;i++){const x=AL[i];if(x?.s.img&&!x.c.on){x.c.on=1;x.c.firstChild.append(ill(x,()=>{tint(x);x.c.w=0;lower()}))}}
   AL.forEach((x,i)=>{const b=x.c.querySelector('.mm');if(b)b.tabIndex=i===ai?0:-1;if(x.b)x.b.setAttribute('aria-current',PC.matches&&i===ai)});
   const c=AL[ai].c;c.classList.toggle('fit',c.scrollHeight<=c.clientHeight+1); // ぜんぶ入っているカードは、下へなぞると閉じる
   if(PC.matches)AL[ai].b?.scrollIntoView({block:'nearest'});
-  if(ready)setLast(l=>{l['a'+A.id]=AL[ai].k});buttons();
+  if(ready)setLast(l=>{l['a'+A.id]=AL[ai].k});
 }
 function buttons(){
   const x=AL[ai];$('iv').hidden=!x;if(!x)return;
@@ -1083,7 +1087,8 @@ function rate(v){
   const x=AL[ai];if(!x||!ready&&!localOnly||held)return;
   if(gr(x)===v){putTo(x.k,x.d,x,{verdict:null},0);anPaint();toast('まだに戻しました');return} // 付いている評価をもう一度押すと、取り消す
   putTo(x.k,x.d,x,{verdict:v},0);anPaint();
-  held=setTimeout(()=>{held=0;if(AL[ai]!==x||!$('idea').open)return;if(AL[ai+1])turn(1);else if(PC.matches)toast('最後の案です');else{shut($('idea'));toast('最後まで見ました')}},280);
+  held=setTimeout(()=>{held=0;if(AL[ai]!==x||!$('idea').open||$('idea').classList.contains('memo'))return; // めくる前にメモを書き始めたら、その案のまま
+    if(AL[ai+1])turn(1);else if(PC.matches)toast('最後の案です');else{shut($('idea'));toast('最後まで見ました')}},280);
 }
 $('ig').onclick=e=>{const b=e.target.closest('button');if(b)rate(b.dataset.v)};
 $('iback').onclick=()=>turn(-1);$('inext').onclick=()=>turn(1);$('iclose').onclick=()=>shut($('idea'));
@@ -1096,7 +1101,7 @@ const anWide=()=>{if($('idea').open)$('idea').close();if(PC.matches)anFill()};
 const memo=x=>el('button',{className:'mm',onclick:()=>write(x)},note(x)?el('small',{textContent:'メモ'}):null,note(x)||'メモを書く');
 function write(x){
   const I=$('idea'),a=el('textarea',{rows:3,value:note(x),placeholder:'自分用のメモ','aria-label':'自分用のメモ'});
-  const end=()=>{if(!w.isConnected)return;I.classList.remove('memo');w.replaceWith(memo(x));if(!PC.matches)scrollTo(0,0);if(AL[ai])show(ai)},w=el('div',{className:'mw'},a,el('button',{textContent:'できた',onclick:end}));
+  const end=()=>{if(!w.isConnected)return;I.classList.remove('memo');w.replaceWith(memo(x));x.c.w=0;if(!PC.matches)scrollTo(0,0);if(AL[ai])show(ai)},w=el('div',{className:'mw'},a,el('button',{textContent:'できた',onclick:end}));
   a.oninput=()=>{putTo(x.k,x.d,x,{note:bare(a.value)},700);anPaint()};
   a.onkeydown=e=>{if(!e.isComposing&&(e.key==='Escape'||e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();e.stopPropagation();end()}};
   a.onblur=()=>setTimeout(()=>{if(document.activeElement!==a)end()},200);
