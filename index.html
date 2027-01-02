@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cSWepqV3Y1bsgBkBCAcjhbjtsHBKeuy2eFF7u6bfnXw='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="3fa4ed4638f3"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="build" content="1db12759caa5"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -212,7 +212,7 @@ footer{grid-row:2;padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}#ve
 #an:has(#ango:not([hidden]))::after{content:"";position:absolute;inset:auto 0 0;height:124px;background:linear-gradient(transparent,var(--bg) 62%);pointer-events:none}#ango{z-index:1}
 #toast2{position:fixed;z-index:5;left:16px;right:16px;top:calc(max(8px,var(--top) + var(--blur)) + 56px);width:fit-content;margin-inline:auto;padding:11px 18px;border-radius:22px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 28px -8px rgb(0 0 0/.28);font-size:15px;line-height:1.5;text-align:center;pointer-events:none}
 #idea .hd{border:0;padding-bottom:9px}
-#ipages{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}#ipages::-webkit-scrollbar{display:none}
+#ipages{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}#ipages::-webkit-scrollbar{display:none}#ipages>*{content-visibility:auto} /* 見えていない案は、並べる計算をしない（案が増えても、すぐ開く） */
 .pg{flex:none;display:flex;width:100%;padding:0 16px;scroll-snap-align:center;scroll-snap-stop:always}
 .cd{--sub:light-dark(#3f484d,#c9c9d0);flex:1;display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:auto contain;border-radius:22px;background:light-dark(#f2f2f4,#2c2c2e);color:var(--ink)}.cd.fit{touch-action:pan-x}.cd.fit *{touch-action:pan-x}
 .cd .ph{flex:none;border-radius:0;background:none}.ct{flex:1;display:flex;flex-direction:column;gap:13px;padding:14px 20px 8px}.ct>*{margin:0;flex:none}
