@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6/5eeO0TIGJRMHLW/EkdLV9tobrhYxMdeVd1wBQ7in8='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="aae4ac338bd0"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Une6f3IZrL+EtznJIDSC6ZzuBvhFetDwW3WbuSi3OTA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="aed0b9ff7330"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1325,7 +1325,7 @@ function soon(){
   if(D||!works().length)return;
   const id=recent(),n=latest(id);ahead(n&&!last()['s'+n.id]?n.id:id);
 }
-async function open(id,at){
+async function open(id,at,sel){ // sel：自分で作品を選んだ時
   const w=W.find(x=>x.id===id)||W[0],t=D&&setTimeout(toast,500,'開いています');let d;
   try{d=await read(w.id)}
   catch{if(D)toast('つながらないので、開けませんでした');return false}finally{clearTimeout(t)}
@@ -1344,6 +1344,7 @@ async function open(id,at){
   $('head').replaceChildren(el('summary',{className:'ar',textContent:[gone.length?`消した所（${gone.length}か所）`:'',hd.length?'前書きの変わった所':''].filter(Boolean).join('と、')}),...gone.map(g=>el('p',{className:'prev'},el('s',{textContent:g.text}))),...hd.map(t=>el('p',{className:'prev',textContent:t})));
   $('pic').dataset.s='';$('card').dataset.i='';B.classList.remove('wait');if(D.video){setupVideo();autoVideo()}
   let i=items.findIndex(x=>x.id===at);if(i<0||!pass(items[i]))i=items.findIndex((x,j)=>j>=i&&pass(x));
+  if(sel&&db?.peek?.('done-'+w.id)?.at&&!items.some((x,j)=>j>i&&pass(x)))i=items.findIndex(pass); // 見終わった物を選び直した時は、最初から（途中で止めていた時は、その続き。画面を切りかえただけの時は、見ていた所のまま）
   saveState();go(Math.max(0,i));return true;
 }
 // 同じ動画の、もっと新しい版（題名が変わっていても見つける）
@@ -1354,9 +1355,9 @@ async function openNew(n){
 }
 // 「確認」の作品を開く。前に見ていた物から。新しい版が来ていれば、そちら
 async function enter(id,at){
-  const l=last();if(!works().some(w=>w.id===id))id=recent(); // 前に見ていたのが案なら、その前に見ていた物
+  const l=last(),sel=works().some(w=>w.id===id);if(!sel)id=recent(); // 前に見ていたのが案なら、その前に見ていた物
   if(GH&&at===undefined&&await openNew(latest(id)))return true;
-  if(!await open(id,at??l[id]))return false;
+  if(!await open(id,at??l[id],sel))return false;
   if(ready){moved=false;begin()}return true;
 }
 const head=()=>($('title').classList.toggle('two',!mode&&!!D),$('title')).replaceChildren(...(mode?[soft(A?.name||'案')]:D?[soft(D.title),el('span',{className:'v',textContent:`　${D.kind}_${D.ver}`})]:['読み込んでいます']));
@@ -1376,7 +1377,7 @@ $('works').onclick=()=>{
   const cnt=tally(two),old=w=>w.id!==D.id&&(latest(w.id)||db?.peek?.('done-'+w.id)?.at),row=w=>{
     const now=w.id===D.id,n=now?picked().length:cnt[w.id]||0,at=db?.peek?.('done-'+w.id)?.at;
     const st=now?'いま見ています':latest(w.id)?'前の版':at?`${when(at)} に見終わりました`:last()['s'+w.id]||n?'途中':'まだ見ていません';
-    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:w.title}),el('small',{textContent:[`${w.kind}_${w.ver}`,now||st==='途中'?'':st,n?`直す・迷う ${n}`:'',w.memo].filter(Boolean).join('　')}))};
+    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id],true)}},el('b',{textContent:w.title}),el('small',{textContent:[`${w.kind}_${w.ver}`,now||st==='途中'?'':st,n?`直す・迷う ${n}`:'',w.memo].filter(Boolean).join('　')}))};
   choose(works(),W.find(w=>w.id===D.id),unseen,old,row,'見終わった物・前の版','前の物');
 };
 addEventListener('hashchange',()=>{const w=W.find(w=>'#w'+w.id===location.hash);if(w?.kind==='案')setMode('an',gid(w));else if(w&&w.id!==D?.id)setMode('',w.id);else if(location.hash==='#an')setMode('an')});
