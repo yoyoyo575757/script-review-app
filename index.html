@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UxShHuH0TdEoNIDRgRzFm6P8xp7VmnojqqEAdEOmzAE='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="32458f2277c6"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uqvzpf24wvKst1uKITZOlsAozQtUfm7sMFJmDpoai9k='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="44eedeaa514e"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -42,7 +42,7 @@ h1{margin:0;font-size:15px;line-height:20px;font-weight:700;overflow:hidden;disp
 #save{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#save.bad{color:var(--fix);font-weight:600}
 #works::after,.gh::after,.dd::after,.ar::after{content:"";flex:none;width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 #bell{position:relative;flex:none;margin-left:auto;width:44px;padding:0;display:grid;place-items:center;background:none}
-#openlist{flex:none;min-width:86px;padding:0 8px;font-variant-numeric:tabular-nums}
+#openlist{flex:none;min-width:86px;padding:0 8px;font-variant-numeric:tabular-nums;white-space:pre}#openlist small{font-size:inherit;color:inherit}
 
 /* ---- 画面・文・下のボタン ---- */
 main{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -112,7 +112,7 @@ summary.ar::after{margin-right:9px}details[open]>summary.ar::after{transform:tra
 
 /* ---- スマホ ---- */
 @media(max-width:999px) and (orientation:portrait){
-html{--hd:52px}header{flex-wrap:wrap}#mode{width:108px}#openlist{min-width:60px}
+html{--hd:52px}header{flex-wrap:wrap}#mode{width:108px}#openlist{width:60px;min-width:0;padding:0}#openlist small{font-size:13px} /* 数が増えても幅を変えない（左の題が動いて、切れるので） */
 #works{flex:1 1 0;min-width:0}#works::before{content:"";position:absolute;inset:-4px 0}#works h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#save{order:3;flex:0 0 100%}
 }
 @media(max-width:999px),(max-height:559px){
@@ -667,7 +667,7 @@ function draw(){
   const it=items[cur],sc=it.scene,k=m(it),ask=asking(),fx=fixNow(k)&&!ask,vid=!!D.video,run=items.filter(pass),n=run.findIndex(x=>items.indexOf(x)>=cur)+1||run.length;
   root.style.setProperty('--sumi',run.length?n/run.length:0);
   $('pos').replaceChildren(el('b',{textContent:'全体'}),vid&&!PC.matches?'':el('small',{},filter==='diff'?el('i',{},'変わった所 '):null,`${n}／${run.length}`));$('pos').tabIndex=PC.matches?-1:0;
-  const pk=count2('fix')+count2('unsure');$('openlist').textContent=pk?`一覧 ${pk}`:'一覧';$('openlist').setAttribute('aria-label',`一覧　直す所と迷う所 ${pk}か所`);
+  const pk=count2('fix')+count2('unsure');$('openlist').replaceChildren('一覧',pk?el('small',{textContent:' '+pk}):'');$('openlist').setAttribute('aria-label',`一覧　直す所と迷う所 ${pk}か所`);
   for(const b of $('verdicts').children){b.disabled=!ready&&!localOnly;b.setAttribute('aria-pressed',k.verdict===b.dataset.v)}
   const say=(b,t,kb)=>{b.firstChild.data=t;b.lastChild.textContent=kb},run1=!!V&&!V.paused;
   say($('back'),!vid?'前へ':fx?part>=0&&run1?'止める':'聞き直す':'5秒もどす',fx&&vid?'':'←');
