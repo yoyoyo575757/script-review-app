@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0zL2j+xKfoCmcK2I8BCpgepFo/pkitYCZfyu2CKRBoM='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="fa6539088dcc"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-seYs/ydJp24Q8Tc5WkAKLNJRl0IhNLyzXJ0Bc0dHT/c='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="d0c4274a78c0"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -309,8 +309,11 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 #mode button{font-weight:600;color:var(--sub)}#mode [aria-pressed=true]{background-color:transparent;box-shadow:none;font-weight:600;color:var(--ink)}
 .sw #mode::before{transition:transform .26s cubic-bezier(.3,.7,.1,1)}.sw #mode button{transition:color .2s}.sw #openlist{transition:opacity .2s,visibility .2s}.sw header{transition:box-shadow .2s}.sw header::after{transition:opacity .2s}
 .in,.sw #title,.sw #works::after{animation:deru .2s}.in{z-index:1;background:var(--bg)}:is(main,#an).out{position:fixed;z-index:0;pointer-events:none}@keyframes deru{from{opacity:0}}
-#works{position:relative}.gh{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0;animation:kieru .2s}@keyframes kieru{from{opacity:1}}
+#works{position:relative}.gh{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;gap:inherit;pointer-events:none;opacity:0;animation:kieru .2s}@keyframes kieru{from{opacity:1}}
 @media(max-width:999px) and (orientation:portrait){.ideas #openlist{position:absolute;right:68px}}
+/* 2027-01-02 「いいね」で入れた物：17 作品を選ぶ画面は題が先（字を少なく）／19 一覧の上の説明をなくす／20 「確認」の題を2行に（.two は題そのものに付ける。切りかえで消えていく題も、同じ大きさのまま消える） */
+#how:empty{display:none}
+@media(max-width:999px) and (orientation:portrait){#works{gap:6px}#works h1.two{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:1.35;word-break:normal}#works h1.two .v{display:none}}
 </style>
 </head>
 <body class="wait">
@@ -1086,7 +1089,7 @@ const picked=()=>items.filter(x=>two(m(x))),sums=(f,u)=>[f?`直す ${f}`:'',u?`�
 function drawList(){
   const p=picked(),d=items.filter(isNew).length,f=count2('fix'),u=p.length-f,sb=$('list').querySelector('.sb'),y=sb.scrollTop;
   $('lsum').textContent=sums(f,u);
-  $('how').textContent=soft(ended+'印のない所は、そのままにします。'+(p.some(x=>!m(x).newText&&!rowText(m(x)).length)?'直し方を選んでいない所は、Claudeが案を出します。':''));
+  $('how').textContent=soft(ended);
   $('only').hidden=!d;$('only').textContent=filter==='diff'?'すべて見る':`${D.video?'直した':'変わった'}所だけ見る（${d}か所）`;
   $('rows').replaceChildren(...(p.length?p.map(x=>{
     const k=m(x),t=k.verdict==='fix'&&k.newText?.trim(),w=rowText(k);
@@ -1296,7 +1299,7 @@ async function enter(id,at){
   if(!await open(id,at??l[id]))return false;
   if(ready){moved=false;begin()}return true;
 }
-const head=()=>$('title').replaceChildren(...(mode?[soft(A?.name||'案')]:D?[soft(D.title),el('span',{className:'v',textContent:`　${D.kind}_${D.ver}`})]:['読み込んでいます']));
+const head=()=>($('title').classList.toggle('two',!mode&&!!D),$('title')).replaceChildren(...(mode?[soft(A?.name||'案')]:D?[soft(D.title),el('span',{className:'v',textContent:`　${D.kind}_${D.ver}`})]:['読み込んでいます']));
 const count=w=>{const r=new RegExp(`^v${w.id}-s\\d+(-\\d+)?$`);return Object.entries(marks).filter(([k,x])=>r.test(k)&&two(x)).length};
 $('works').onclick=()=>{
   if(mode)return pickSet();
@@ -1305,7 +1308,7 @@ $('works').onclick=()=>{
   const old=w=>w.id!==D.id&&(latest(w.id)||db?.peek?.('done-'+w.id)?.at),row=w=>{
     const now=w.id===D.id,n=now?picked().length:count(w),at=db?.peek?.('done-'+w.id)?.at;
     const st=now?'いま見ています':latest(w.id)?'前の版':at?`${when(at)} に見終わりました`:last()['s'+w.id]||n?'途中':'まだ見ていません';
-    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:`${w.kind}_${w.ver}　${w.title}`}),el('small',{textContent:[st,n?`直す・迷う ${n}`:''].filter(Boolean).join('　')}),w.memo?el('small',{textContent:w.memo}):null)},O=works().filter(old);
+    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:w.title}),el('small',{textContent:[`${w.kind}_${w.ver}`,now||st==='途中'?'':st,n?`直す・迷う ${n}`:'',w.memo].filter(Boolean).join('　')}))},O=works().filter(old);
   $('wrows').replaceChildren(...works().filter(w=>!old(w)).map(row),...(O.length?[el('details',{className:'m'},el('summary',{className:'ar',textContent:`見終わった物・前の版　${O.length}件`}),...O.map(row))]:[]));
   $('pick').showModal();
 };
