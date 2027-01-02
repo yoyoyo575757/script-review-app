@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VOyPfLuI/MqthxHMnOo+284Fr10UjqxuR//K1LsiLOI='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="a37e3b33437b"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XVn11L7XWBRE0WoN95pUs+XYlGikMooipXMT9TNKGKA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="ec759412bc5f"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -297,6 +297,12 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 /* 2027-01-02 「いいね」で入れた物：6 前後のセリフ／7 「直す」でも文を大きく */
 .cx{display:none}@media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main #card>.cx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0;font-size:16px;line-height:1.55;color:var(--sub)}body:not(.fixing):not(.video) main #card>.cx.a{margin-top:auto}body:not(.fixing):not(.video) main #card>.cx.a+#text:not(.scr){margin-top:14px}body:not(.fixing):not(.video) main #card>#text:not(.scr):has(~.cx.b){margin-bottom:14px}body:not(.fixing):not(.video) main #card>.cx.b{margin-bottom:auto}}
 @media(max-width:999px) and (min-height:691px) and (orientation:portrait){body.fixing:not(.video):not(.typing) main #card>#text:not(.scr){font-size:var(--tz,25px);line-height:1.55;margin-block:auto}}
+
+/* 2027-01-02 「いいね」で入れた物：8 進みの線／9 めくるボタンの灰色をなくす／10 案を1列に／11 絵をはしまで */
+@media(max-width:999px) and (orientation:portrait){body:not(.ideas,.video) header{box-shadow:inset 0 -3px var(--soft)}body:not(.ideas,.video) header::after{display:block;content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--sumi,0)*100%);border-radius:0 2px 2px 0;background:var(--ink);transition:width .25s}body.typing header{box-shadow:none}body.typing header::after{display:none}}
+@media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) #move button:not(.go){background-color:transparent}body:not(.fixing):not(.video) #verdicts button{min-height:72px}body:not(.fixing):not(.video) #move{margin-top:4px}}
+@media(max-width:999px) and (orientation:portrait){#angrid:not(.tx){grid-template-columns:minmax(0,1fr);gap:22px}#angrid:not(.tx) .ph{border-radius:16px}#angrid:not(.tx) .nm{font-size:18px;font-weight:600;padding-top:9px}#angrid:not(.tx) .nt{font-size:15px}#angrid:not(.tx) .mk{width:30px;height:30px;margin-top:8px}#angrid:not(.tx) .mk .sg{width:26px;height:26px}}
+@media(max-width:999px) and (orientation:portrait){#idea .hd{position:absolute;z-index:1;left:0;right:0;background:none}#idea .grab{background:rgb(255 255 255/.9);box-shadow:0 0 0 1px rgb(0 0 0/.16)}#idea:not(.memo) .cd.ton{padding-top:16px}#idea.thumb:not(.memo) .cd:has(.ph){padding-top:24px} /* サムネは、絵をそのまま見て選ぶので、つまみも角も絵に重ねない */#idea{overflow:hidden}.pg{padding:0}.cd{border-radius:0}.ct{padding:20px 22px 14px}.cd h2{font-size:28px}.st,.oc{font-size:17px}}
 </style>
 </head>
 <body class="wait">
@@ -646,6 +652,7 @@ const fixNow=k=>k.verdict==='fix'&&!live()&&!drag; // 直す画面を出す時
 function draw(){
   if(!D)return;
   const it=items[cur],sc=it.scene,k=m(it),ask=asking(),fx=fixNow(k)&&!ask,vid=!!D.video,run=items.filter(pass),n=run.findIndex(x=>items.indexOf(x)>=cur)+1||run.length;
+  root.style.setProperty('--sumi',run.length?n/run.length:0);
   $('pos').replaceChildren(el('b',{textContent:'全体'}),vid&&!PC.matches?'':el('small',{},filter==='diff'?el('i',{},'変わった所 '):null,`${n}／${run.length}`));$('pos').tabIndex=PC.matches?-1:0;
   const pk=count2('fix')+count2('unsure');$('openlist').textContent=pk?`一覧 ${pk}`:'一覧';$('openlist').setAttribute('aria-label',`一覧　直す所と迷う所 ${pk}か所`);
   for(const b of $('verdicts').children){b.disabled=!ready&&!localOnly;b.setAttribute('aria-pressed',k.verdict===b.dataset.v)}
@@ -948,12 +955,12 @@ function tone(i){
     tones[i.p]=top<6&&same>w*h*.42?[`rgb(${a})`,a[0]*.299+a[1]*.587+a[2]*.114<120?'dark':'light']:0;
   }catch{tones[i.p]=0}
 }
-const tint=x=>{const t=x.s.img&&tones[x.s.img.src];if(t&&x.c)[x.c.style.background,x.c.style.colorScheme]=t};
+const tint=x=>{const t=x.s.img&&tones[x.s.img.src];if(t&&x.c){[x.c.style.background,x.c.style.colorScheme]=t;x.c.classList.add('ton')}};
 
 /* 並べる */
 const FL=[['all','全部'],['un','まだ'],['want'],['maybe'],['near']];
 $('anfl').append(...FL.map(([v,t])=>{const b=el('button',{onclick:()=>{af=v;$('anbox').scrollTop=0;anFill()}},t||sign(v),t?null:el('span'));if(!t)b.className=CL[v];b.v=v;return b}));
-const see=new IntersectionObserver(es=>{for(const{isIntersecting:on,target:b}of es)if(on){see.unobserve(b);b.firstChild.append(ill(b.x))}},{root:$('anbox'),rootMargin:'400px'}); // 絵は、近くまで来た物だけ読む
+const see=new IntersectionObserver(es=>{for(const{isIntersecting:on,target:b}of es)if(on){see.unobserve(b);b.firstChild.append(ill(b.x))}},{root:$('anbox'),rootMargin:matchMedia('(max-width:999px) and (orientation:portrait)').matches?'1300px':'400px'}); // 絵は、近くまで来た物だけ読む（スマホの縦は1列なので、5つ先まで）
 function cell(x){
   const b=x.b=el('button',{onclick:()=>openIdea(shown,x)},x.s.img?el('span',{className:'ph'}):null,el('span',{className:'nm',textContent:x.text}),el('small',{className:'nt',textContent:note(x)}),el('i',{className:'mk',hidden:true}));
   b.x=x;if(x.s.img)see.observe(b);return b;
@@ -987,7 +994,7 @@ function page(x){
   tint(x);return el('div',{className:'pg'},x.c);
 }
 function openIdea(L,x){
-  const I=$('idea'),P=$('ipages');I.classList.remove('memo');
+  const I=$('idea'),P=$('ipages');I.classList.remove('memo');I.classList.toggle('thumb',A.sort==='サムネ');
   AL=[...L];AL.ok=ready;ai=-1;P.replaceChildren(...AL.map(page)); // ok：印を読み終えてから開いた並び
   if(!I.open){if(PC.matches)I.show();else I.showModal();I.focus({preventScroll:true})}
   if(AL.length)show(Math.max(0,AL.indexOf(x)));else buttons();
