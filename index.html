@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LFhvu4JVieyycWiy+rGufH0VxtEhWiftE0fthPK58wk='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="de6a5605d7b1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7utHm3ypHN5eSN1gWcXIjBcxQ8GAGSPxh6AYAklnPLk='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="5c00bbce88a1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -317,6 +317,9 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 @media(max-width:999px) and (orientation:portrait){#works{gap:6px}#works h1.two{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:1.35;word-break:normal}#works h1.two .v{display:none}}
 /* お知らせは2つに分ける：左が「台本・動画・案」（届いた物）、右が「アプリの更新」。つまみは「確認・案」と同じ形 */
 #nsel{width:auto;margin:0 16px 12px}#nrows{position:relative}#nrows>.out{position:absolute;inset:0 0 auto;pointer-events:none}@media(min-width:1000px){#nsel{margin-inline:20px}}
+/* 2027-01-02 「いいね」で入れた物：22 「次へ」を押しても、文の始まる場所がなるべく動かない（下のあきの --ato は fitText が決める）／23 前の版の文を箱に入れる／24 前の場面と同じ絵の説明は出さない（js だけ） */
+@media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main #card>.cx.b,body:not(.fixing):not(.video) main #card>#text:not(.scr):last-child{margin-bottom:0}body:not(.fixing):not(.video) main #card:has(>#text:not(.scr))>:last-child{margin-bottom:var(--ato,0px)}}
+#card>.prev{margin:12px 0 0;padding:10px 14px 11px;border-radius:12px;background:color-mix(in srgb,var(--sub) 9%,var(--card));font-size:14px;line-height:1.6}#card>.prev+.prev{margin-top:6px}#card>.prev b{display:block;font-size:13px}body:not(.fixing):not(.video) main #card>.prev+.cx.b{margin-top:16px}
 </style>
 </head>
 <body class="wait">
@@ -703,7 +706,7 @@ function draw(){
   else if($('pic').dataset.s!==sc.id){
     $('pic').dataset.s=sc.id;
     $('pic').replaceChildren(el('div',{className:'frame'},sc.img?pic(sc.img,sc.text):[el('button',{className:'to',textContent:'画面の予定'}),sc.tag?el('span',{className:'tag',textContent:sc.tag}):null,el('p',{},rich(sc.text,sc.prev))]),
-      sc.img?el('p',{id:'cap',className:'sub',textContent:sc.img.note}):'');
+      sc.img&&sc.img.note!==D.scenes[D.scenes.indexOf(sc)-1]?.img?.note?el('p',{id:'cap',className:'sub',textContent:sc.img.note}):'');
   }
   if(document.activeElement?.tagName==='TEXTAREA'&&$('card').dataset.i===it.id)return; // 書いている途中は、書き直さない
   drawCard(it,k);
@@ -722,7 +725,7 @@ function drawPC(it){
     I.d=D;I.i='';const out=[],nav=[];let c;
     for(const s of D.scenes){
       if(s.chapter!==c?.name){const x=s.items[0];c={name:s.chapter,items:[]};out.push(el('h3',{textContent:c.name}));c.b=el('button',{onclick:()=>go(items.indexOf(x))},el('span',{textContent:c.name}),el('i'));c.b.c=c;nav.push(c.b)}
-      if(s.img){const g=pic(s.img,s.text);g.onclick=()=>{hold=true;go(items.indexOf(s.items[0]))};out.push(g,s.img.note?el('p',{className:'sub',textContent:s.img.note}):'')}
+      if(s.img){const g=pic(s.img,s.text);g.onclick=()=>{hold=true;go(items.indexOf(s.items[0]))};out.push(g,s.img.note&&s.img.note!==D.scenes[D.scenes.indexOf(s)-1]?.img?.note?el('p',{className:'sub',textContent:s.img.note}):'')}
       for(const x of s.items){c.items.push(x);out.push(x.row=el('button',{onclick:()=>{hold=true;go(items.indexOf(x))}}))}
     }
     N.replaceChildren(...nav);I.replaceChildren(...out);
@@ -760,11 +763,15 @@ function writer(it,k,redraw,hint='例：もっと驚きが伝わるように'){
 /* 長いセリフは、最後まで見える大きさに下げる（スマホを縦に持った時と、横に持って動画を見る時だけ、字の大きさが変わる）。「直す」の時は、案とボタンまで全部入る大きさにする */
 const fitText=keep=>{
   const C=$('card'),fx=B.classList.contains('fixing'),yoko=D?.video&&!fx&&innerWidth>innerHeight,t=C.querySelector(':scope>#text'+(yoko?'':':not(.scr)')),id=C.dataset.i+fx,z0=keep&&fitText.id===id?C.style.getPropertyValue('--tz'):''; // 同じ文を直している間は、字を大きくし直さない（押すたびに上の文が動くので）
-  fitText.id=id;C.style.removeProperty('--tz');if(!t||PC.matches||D?.video&&!yoko)return;
+  fitText.id=id;C.style.removeProperty('--tz');C.style.removeProperty('--ato');if(!t||PC.matches||D?.video&&!yoko)return;
   if(z0)C.style.setProperty('--tz',z0);
   const y=C.scrollTop,ok=()=>fx?C.scrollHeight<=C.clientHeight+1:t.getBoundingClientRect().bottom<=C.getBoundingClientRect().bottom+1;C.scrollTop=0;
   for(const z of yoko?[14,13]:fx?[22,19,17]:[24,20]){if(ok())break;if(!z0||z<parseFloat(z0))C.style.setProperty('--tz',z+'px')}
   C.scrollTop=y;
+  if(!fx){ // 文の始まる高さをそろえる：文から下が短い時は、その分だけ下をあける
+    const top=x=>x.getBoundingClientRect().top,a=C.querySelector(':scope>.cx.a')||t,k=C.firstElementChild.getBoundingClientRect().bottom;
+    C.style.setProperty('--ato',Math.max(0,Math.min(262-C.lastElementChild.getBoundingClientRect().bottom+top(t),top(a)-k))+'px');
+  }
 };
 const below=()=>{const C=$('card');C.classList.toggle('shita',C.scrollHeight-C.clientHeight-C.scrollTop>8)}; // 下に続きがある時は、下のはしをうすくする
 $('card').addEventListener('scroll',below,{passive:true});
@@ -781,7 +788,7 @@ function drawCard(it,k){
   // 前の版とのつながり
   const note=(...x)=>out.push(el('p',{className:'prev'},...x)),p0=past(it),w=was(it),why=x=>two(x)&&rowText(x).length?`（${rowText(x).join('　')}）`:'';
   if(it.also)note(it.also.join('／'));
-  if('prev'in it)note(...(!it.prev?['この版で新しく入りました']:chosen(it)?['前の版で選んだ文に、直しました']:['前の版：',...rich(it.prev,it.text,'s'),why(w)]));
+  if('prev'in it)note(...(!it.prev?['この版で新しく入りました']:chosen(it)?['前の版で選んだ文に、直しました']:[el('b',{textContent:'前の版'}),...rich(it.prev,it.text,'s'),why(w)]));
   if(two(p0)&&!marks[key(it)]?.verdict)note(D.video?`前に「${NAME[p0.verdict]}」にした所です。直ったか、見てください${why(p0)}`:`前の版で「${NAME[p0.verdict]}」にした所です${it.cands.length?'。「直す」を押すと、案から選べます':'が、まだ変わっていません'}${why(p0)}`);
   else if(k.carried&&!D.video&&!('prev'in it))note('前の版と同じ文です');
   const sc=D.video&&it.kind==='line'?it.scene.items[0]:null,ps=sc&&past(sc); // 動画の「画面」に付けた印は、その場面のセリフの所で知らせる
