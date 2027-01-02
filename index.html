@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQOnvb1+QH00N9FKwIkQjW8IB9M3dxO74y+WVXbBRiE='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="a263aeafe209"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZWRr6uXimAOZLFiTFZV1zvqShdCvNjubvaoONb35uFI='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="548f22c09219"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -994,10 +994,10 @@ async function openSet(id){
 }
 function pickSet(){
   $('pt').textContent='見る案を選ぶ';
-  $('wrows').replaceChildren(...sets().map(g=>{
-    const now=g.id===A?.id,n=Object.entries(marks).filter(([k,x])=>x.verdict==='want'&&g.ws.some(w=>k.startsWith(`v${w.id}-s`))).length;
-    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)openSet(g.id)}},el('b',{textContent:g.name}),el('small',{textContent:[now?'いま見ています':g.ws.some(unseen)?'新しい案があります':'',n?`${g.sort==='動画'?'作りたい':'これがいい'} ${n}`:''].filter(Boolean).join('　')}))}));
-  $('pick').showModal();
+  const cnt=tally(x=>x.verdict==='want'),G=sets();
+  choose(G,G.find(g=>g.id===A?.id),g=>g.ws.some(unseen),()=>false,g=>{
+    const now=g.id===A?.id,n=g.ws.reduce((a,w)=>a+(cnt[w.id]||0),0);
+    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)openSet(g.id)}},el('b',{textContent:g.name}),el('small',{textContent:[now?'いま見ています':g.ws.some(unseen)?'新しい案があります':'',n?`${g.sort==='動画'?'作りたい':'これがいい'} ${n}`:''].filter(Boolean).join('　')}))},'','前の案');
 }
 
 /* 絵。端末の控えがあれば、すぐ出す。新しい絵に変わっていないかは、あとで確かめる（変わっていなければ、絵は送られてこない） */
@@ -1357,17 +1357,24 @@ async function enter(id,at){
   if(ready){moved=false;begin()}return true;
 }
 const head=()=>($('title').classList.toggle('two',!mode&&!!D),$('title')).replaceChildren(...(mode?[soft(A?.name||'案')]:D?[soft(D.title),el('span',{className:'v',textContent:`　${D.kind}_${D.ver}`})]:['読み込んでいます']));
-const count=w=>{const r=new RegExp(`^v${w.id}-s\\d+(-\\d+)?$`);return Object.entries(marks).filter(([k,x])=>r.test(k)&&two(x)).length};
+const tally=f=>{const o={};for(const k in marks)if(f(marks[k])){const w=k.match(/^v(.+)-s\d+(?:-\d+)?$/)?.[1];if(w)o[w]=(o[w]||0)+1}return o}; // 作品ごとの、印の数（作品が増えても、印を見るのは1回だけ）
+// たたむ物。中身は、はじめて開いた時に作る（増えても、画面が重くならないように）
+const fold=(t,f)=>{const fill=()=>{if(d.childElementCount<2)d.append(...f())},d=el('details',{className:'m',ontoggle:fill},el('summary',{className:'ar',textContent:t,onclick:fill}));return d};
+// 選ぶ画面は、増えても1画面ほどに収める：今見ている物・新しく届いた物と、新しい方から8件だけを出し、残りは下の1行にたたむ
+function choose(L,now,isNew,old,row,t,all){
+  const top=L.filter(x=>!old(x)),up=new Set(top.filter((x,i)=>i<8||x===now||isNew(x))),rest=L.filter(x=>!up.has(x));
+  $('wrows').replaceChildren(...L.filter(x=>up.has(x)).map(row),...(rest.length?[fold(`${up.size<top.length?all:t}　${rest.length}件`,()=>rest.map(row))]:[]));
+  $('pick').showModal();toTop('pick'); // 前に下まで送っていても、いつも上から
+}
 $('works').onclick=()=>{
   if(mode)return pickSet();
   if(!D)return;V?.pause();$('pt').textContent='確認するものを選ぶ';
   // 前の版と、見終わった物は、下の1行にたたむ（今見ている物は、いつも上に出す）
-  const old=w=>w.id!==D.id&&(latest(w.id)||db?.peek?.('done-'+w.id)?.at),row=w=>{
-    const now=w.id===D.id,n=now?picked().length:count(w),at=db?.peek?.('done-'+w.id)?.at;
+  const cnt=tally(two),old=w=>w.id!==D.id&&(latest(w.id)||db?.peek?.('done-'+w.id)?.at),row=w=>{
+    const now=w.id===D.id,n=now?picked().length:cnt[w.id]||0,at=db?.peek?.('done-'+w.id)?.at;
     const st=now?'いま見ています':latest(w.id)?'前の版':at?`${when(at)} に見終わりました`:last()['s'+w.id]||n?'途中':'まだ見ていません';
-    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:w.title}),el('small',{textContent:[`${w.kind}_${w.ver}`,now||st==='途中'?'':st,n?`直す・迷う ${n}`:'',w.memo].filter(Boolean).join('　')}))},O=works().filter(old);
-  $('wrows').replaceChildren(...works().filter(w=>!old(w)).map(row),...(O.length?[el('details',{className:'m'},el('summary',{className:'ar',textContent:`見終わった物・前の版　${O.length}件`}),...O.map(row))]:[]));
-  $('pick').showModal();
+    return el('button',{'aria-current':now,onclick:()=>{shut($('pick'));document.activeElement?.blur();if(!now)open(w.id,last()[w.id])}},el('b',{textContent:w.title}),el('small',{textContent:[`${w.kind}_${w.ver}`,now||st==='途中'?'':st,n?`直す・迷う ${n}`:'',w.memo].filter(Boolean).join('　')}))};
+  choose(works(),W.find(w=>w.id===D.id),unseen,old,row,'見終わった物・前の版','前の物');
 };
 addEventListener('hashchange',()=>{const w=W.find(w=>'#w'+w.id===location.hash);if(w?.kind==='案')setMode('an',gid(w));else if(w&&w.id!==D?.id)setMode('',w.id);else if(location.hash==='#an')setMode('an')});
 /* ---- 明るさ（この端末だけに覚える） ---- */
@@ -1403,11 +1410,11 @@ const goNews=async w=>{ // お知らせから、その台本・動画・案を�
   if(af!=='all'){af='all';anFill()} // しぼりこみで、届いた案がかくれないように
   const b=$('anbox'),i=shown.findIndex(x=>x.d.id===w.id);b.scrollTop=i>0?b.scrollTop+shown[i].b.getBoundingClientRect().top-b.getBoundingClientRect().top-$('anfl').offsetHeight-2:0; // 何回かに分けて届いたまとまりは、その回の所まで送る
 };
-function newsRows(us){
+function newsRows(us,nw){ // nw：お知らせを開いた時に、まだ見ていなかった物（開くと「見た」になるので、先に覚えておく）
   let prev='';
   return us.flatMap(u=>{
     const at=u.at||u.date,d=day(at),out=d===prev?[]:[el('h3',{textContent:d})];prev=d;
-    const w=u.id&&W.find(w=>w.id===u.id),tm=el('time',{},at.slice(11).replace(/^0/,''),nNew(u)||w&&unseen(w)?el('em',{textContent:'新着'}):null); // 届いた物は、押すとすぐ開く（「新着」は、開くまで残す）。アプリの更新は、押すと中身が出る
+    const w=u.id&&W.find(w=>w.id===u.id),tm=el('time',{},at.slice(11).replace(/^0/,''),nw.has(u)||w&&unseen(w)?el('em',{textContent:'新着'}):null); // 届いた物は、押すとすぐ開く（「新着」は、開くまで残す）。アプリの更新は、押すと中身が出る
     out.push(w?el('button',{className:'u go1 ar',onclick:()=>goNews(w)},el('span',{},tm,el('b',{textContent:w.title}),el('small',{textContent:w.kind==='案'?`${w.sort==='動画'?'':w.sort+'の'}案 ${w.n}こ`:[`${w.kind}_${w.ver}`,...u.items.slice(1)].join('　')})))
       :el('details',{className:'u'},el('summary',{className:'ar'},el('span',{},tm,el('b',{textContent:u.title}))),el('ul',{},u.items.map(t=>el('li',{textContent:t})))));
     return out});
@@ -1423,8 +1430,8 @@ $('nsel').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==nk)
 $('bell').onclick=()=>{ // 新しい物が来ている方を出す（両方なら、届いた物が先）
   V?.pause();nSwap.end?.();
   for(const k of NK){
-    const u=(U||[]).filter(x=>nkind(x)===k),old=u.slice(5);nTop[k]=u[0]?.n||0;
-    nPane(k).replaceChildren(...(u.length?newsRows(u.slice(0,5)):[el('p',{textContent:U?'まだお知らせはありません。':'お知らせを読み込めませんでした。'})]),...(old.length?[el('details',{className:'m'},el('summary',{className:'ar',textContent:`前の${k==='app'?'更新':'お知らせ'} ${old.length}件`}),...newsRows(old))]:[]));
+    const u=(U||[]).filter(x=>nkind(x)===k),old=u.slice(5),nw=new Set(u.filter(nNew));nTop[k]=u[0]?.n||0;
+    nPane(k).replaceChildren(...(u.length?newsRows(u.slice(0,5),nw):[el('p',{textContent:U?'まだお知らせはありません。':'お知らせを読み込めませんでした。'})]),...(old.length?[fold(`前の${k==='app'?'更新':'お知らせ'} ${old.length}件`,()=>newsRows(old,nw))]:[]));
   }
   nPick(NK.find(nAny)||'mono');$('news').showModal();toTop('news');nSaw();
 };
