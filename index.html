@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uqvzpf24wvKst1uKITZOlsAozQtUfm7sMFJmDpoai9k='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="44eedeaa514e"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JmsP0WsA+XTa9pUuJ+Cxilw9qVMgVYczK4jbXJtGrXQ='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="a184010c21c5"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -186,7 +186,7 @@ footer{grid-row:2;padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}#ve
 .video:not(.typing,.ideas) header{display:none}
 .video:not(.fixing) main{grid-template-columns:minmax(0,1fr) 172px}
 .video:not(.fixing) #mid{overflow:hidden}.video:not(.fixing) #pic{height:100%;max-width:none;padding:0 0 max(4px,calc(env(safe-area-inset-bottom,0px) - 8px));display:grid;grid-template:minmax(0,1fr) 44px/minmax(0,1fr) auto;column-gap:14px}
-.video:not(.fixing) .frame{grid-column:1/3;width:100%;height:100%;aspect-ratio:auto;max-height:none;border-radius:0}.video:not(.fixing) #card{padding:12px 16px}.video:not(.fixing) #card>.k{display:none}.video:not(.fixing) #card>#text{margin:auto 0;font-size:15px}.video:not(.fixing) #big,.video:not(.fixing) #card:has(#panel)>#text{display:none}.video:not(.fixing) #card>#panel{margin:auto 0;padding:0}.video:not(.fixing) #line{margin-left:12px}
+.video:not(.fixing) .frame{grid-column:1/3;width:100%;height:100%;aspect-ratio:auto;max-height:none;border-radius:0}.video:not(.fixing) #card{padding:12px 16px}.video:not(.fixing) #card>.k{display:none}.video:not(.fixing) #card>#text{margin:auto 0;font-size:var(--tz,15px)}.video:not(.fixing) #big,.video:not(.fixing) #card:has(#panel)>#text{display:none}.video:not(.fixing) #card>#panel{margin:auto 0;padding:0}.video:not(.fixing) #line{margin-left:12px}
 .video:not(.fixing) #verdicts{grid-template-columns:1fr}.video:not(.fixing) #move{grid-template-columns:1fr}.video:not(.fixing) #pos{display:none}
 .video:not(.fixing) main:has(.tate){grid-template-columns:minmax(0,1fr) 320px}.video:not(.fixing) main:has(.tate) :is(#verdicts,#move){grid-template-columns:repeat(2,minmax(0,1fr))}
 .video.fixing #mid{padding-top:8px}.video.fixing #pic{flex-direction:column;align-items:stretch}.video.fixing .frame{width:100%}.video.fixing .near{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -372,14 +372,37 @@ const dirty={},busy={},timers={};
 /* ---- 文の見せ方 ---- */
 // 言葉の途中で行が変わらないように、折ってよい所（ZW）と、折らない所（WJ。「…」のすぐ後の「を」など）に、幅のない印を入れる。画面に出す時だけで、保存する文には入れない
 const seg=window.Intl?.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null,ZW='\u200b',WJ='\u2060';
-const cuts=t=>{const o=new Map;let p='',i=0;for(const{segment:s}of seg.segment(t)){if(/[」』）]$/.test(p)&&/^[ぁ-ん]/.test(s))o.set(i,WJ);else if(p&&s!=='方'&&p!=='お'&&p!=='ご'&&(/[ぁ-んー、。・」』）？！／　]$/.test(p)&&/^[一-龠々〇ァ-ヴA-Za-z0-9０-９「『（]/.test(s)||/[、。]$/.test(p))&&!/[0-9０-９]か$/.test(t.slice(0,i)))o.set(i,ZW);i+=s.length;p=s}return o};
-const soft=t=>{if(!seg||typeof t!=='string'||t.length<8||t.includes(ZW))return t;let o='',a=0;for(const[i,c]of cuts(t)){o+=t.slice(a,i)+c;a=i}return o+t.slice(a)};
-const bare=t=>t.replace(/[\u200b\u2060]/g,''); // 写した文や、書いた文に、折る印を残さない
+const TOP=/^[、。，．・：；？！?!）」』】〉》ーぁぃぅぇぉっゃゅょァィゥェォッャュョ々〜～…‥%％\s]/; // 行の頭に来てはいけない字
+const cuts=t=>{
+  const o=new Map,g=[];let p='',i=0;
+  for(const{segment:s}of seg.segment(t)){
+    if(/[」』）]$/.test(p)&&/^[ぁ-ん]/.test(s))o.set(i,WJ);
+    else if(p&&s!=='方'&&p!=='お'&&p!=='ご'&&(/[ぁ-んー、。・」』）？！／　]$/.test(p)&&/^[一-龠々〇ァ-ヴA-Za-z0-9０-９「『（]/.test(s)||/[、。]$/.test(p)&&!TOP.test(s))&&!/[0-9０-９]か$/.test(t.slice(0,i)))o.set(i,ZW);
+    g.push([i,s,p]);i+=s.length;p=s;
+  }
+  // 折る所のない長い言葉は、大きい字だと1行に入らず、「。」だけが次の行に落ちる。助詞の後など、まん中に近い自然な所でも折れるようにする
+  const max=!PC.matches&&innerWidth>innerHeight?9:12,wide=x=>x.length-(x.match(/[ -~]/g)||'').length*.45;
+  const split=(a,z)=>{
+    if(wide(t.slice(a,z))<=max)return;let b=null,bs=0;
+    for(const[k,s,q]of g){
+      if(k<=a||k>=z||o.has(k)||TOP.test(s)||/^[おご]$|[「『（0-9０-９ 　]$/.test(q))continue;
+      const n=AFTER.test(q)&&!TAIL.test(s)||/[ぁ-ん]$/.test(q)&&(HEAD.test(s)||/^[おご]$/.test(s))?3:AFTER.test(q)&&s.length>1||/[ァ-ヴー]$/.test(q)&&/^[ァ-ヴ]/.test(s)?2:/[一-龠々]$/.test(q)&&/^[一-龠]/.test(s)?1:.5;
+      const e=n-Math.max(wide(t.slice(a,k)),wide(t.slice(k,z)))/max;if(!b||e>bs){b=k;bs=e}
+    }
+    if(b){o.set(b,ZW);split(a,b);split(b,z)}
+  };
+  let a=0;for(const[k,,q]of[...g,[t.length,'',' ']])if(k&&(o.get(k)===ZW||/[\s　]$/.test(q))){split(a,k);a=k}
+  return new Map([...o].sort((x,y)=>x[0]-y[0]))}; // soft は前から順に入れるので、必ず並べて返す（並べないと、文が二重に出る）
+const AFTER=/^(は|が|を|に|で|と|も|の|へ|や|か|から|まで|より|だけ|しか|ので|のに|でも|って|なら|ながら|には|では|とは)$/,HEAD=/^(こと|もの|とき|ところ|ため|よう|はず|わけ|かぎり|まま|うち|ほう|おそれ|つもり|しか|かも|ほか)/;
+const TAIL=/^(は|が|を|に|で|と|も|の|へ|や|か|から|まで|より|だけ|しか|です|ます|でし|だ|だっ|た|て|ない|なく|なかっ|い|いる|いない|ある|あり|あっ|れ|れる|られ|られる|せる|ば|ん|ね|よ|し|する|なる|なっ|なり|そう)$/;
+const nb=t=>t.replace(/([A-Za-z]) (?=\d)/g,'$1\u00a0'); // 「Lv 1」は、間の空きで折らない
+const soft=t=>{if(!seg||typeof t!=='string'||t.length<8||t.includes(ZW))return t;t=nb(t);let o='',a=0;for(const[i,c]of cuts(t)){o+=t.slice(a,i)+c;a=i}return o+t.slice(a)};
+const bare=t=>t.replace(/[\u200b\u2060]/g,'').replace(/\u00a0/g,' '); // 写した文や、書いた文に、折る印を残さない
 document.addEventListener('copy',e=>{const t=String(getSelection());if(t&&t!==bare(t)){e.clipboardData.setData('text/plain',bare(t));e.preventDefault()}});
 const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='textContent')n[k]=soft(v);else if(k in n)n[k]=v;else n.setAttribute(k,v)}n.append(...kids.flat().filter(x=>x!=null).map(soft));return n};
 // t の言葉のうち、o にない物に印をつける。ほとんど書き直した文は、印だらけで読みにくいだけなので、つけない
 function rich(t,o,tag='mark'){
-  if(!o||!seg)return[soft(t)];
+  if(!o||!seg)return[soft(t)];t=nb(t);o=nb(o);
   const a=[...seg.segment(t)].map(x=>x.segment),b=[...seg.segment(o)].map(x=>x.segment),n=a.length,w=b.length,L=Array.from({length:n+1},()=>new Uint16Array(w+1)),f=[];
   for(let i=n;i--;)for(let j=w;j--;)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
   for(let i=0,j=0;i<n;){if(j<w&&a[i]===b[j]){for(const _ of a[i].split(''))f.push(false);i++;j++}else if(j<w&&L[i][j+1]>=L[i+1][j])j++;else{for(const _ of a[i].split(''))f.push(true);i++}}
@@ -733,13 +756,13 @@ function writer(it,k,redraw,hint='例：もっと驚きが伝わるように'){
   a.onblur=()=>setTimeout(()=>{if(document.activeElement!==a&&a.isConnected)end()},200);
   return el('div',{id:'panel'},a,el('button',{id:'done',textContent:'できた',onclick:()=>{a.blur();end()}}));
 }
-/* 長いセリフは、最後まで見える大きさに下げる（スマホを縦に持った時だけ、字の大きさが変わる）。「直す」の時は、案とボタンまで全部入る大きさにする */
+/* 長いセリフは、最後まで見える大きさに下げる（スマホを縦に持った時と、横に持って動画を見る時だけ、字の大きさが変わる）。「直す」の時は、案とボタンまで全部入る大きさにする */
 const fitText=keep=>{
-  const C=$('card'),t=C.querySelector(':scope>#text:not(.scr)'),fx=B.classList.contains('fixing'),id=C.dataset.i+fx,z0=keep&&fitText.id===id?C.style.getPropertyValue('--tz'):''; // 同じ文を直している間は、字を大きくし直さない（押すたびに上の文が動くので）
-  fitText.id=id;C.style.removeProperty('--tz');if(!t||PC.matches||D?.video)return;
+  const C=$('card'),fx=B.classList.contains('fixing'),yoko=D?.video&&!fx&&innerWidth>innerHeight,t=C.querySelector(':scope>#text'+(yoko?'':':not(.scr)')),id=C.dataset.i+fx,z0=keep&&fitText.id===id?C.style.getPropertyValue('--tz'):''; // 同じ文を直している間は、字を大きくし直さない（押すたびに上の文が動くので）
+  fitText.id=id;C.style.removeProperty('--tz');if(!t||PC.matches||D?.video&&!yoko)return;
   if(z0)C.style.setProperty('--tz',z0);
   const y=C.scrollTop,ok=()=>fx?C.scrollHeight<=C.clientHeight+1:t.getBoundingClientRect().bottom<=C.getBoundingClientRect().bottom+1;C.scrollTop=0;
-  for(const z of fx?[22,19,17]:[24,20]){if(ok())break;if(!z0||z<parseFloat(z0))C.style.setProperty('--tz',z+'px')}
+  for(const z of yoko?[14,13]:fx?[22,19,17]:[24,20]){if(ok())break;if(!z0||z<parseFloat(z0))C.style.setProperty('--tz',z+'px')}
   C.scrollTop=y;
 };
 const below=()=>{const C=$('card');C.classList.toggle('shita',C.scrollHeight-C.clientHeight-C.scrollTop>8)}; // 下に続きがある時は、下のはしをうすくする
