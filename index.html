@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZWRr6uXimAOZLFiTFZV1zvqShdCvNjubvaoONb35uFI='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="548f22c09219"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6/5eeO0TIGJRMHLW/EkdLV9tobrhYxMdeVd1wBQ7in8='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="aae4ac338bd0"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -282,6 +282,7 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+#panel :is(#ownbtn,#notebtn),#rows span:not(.o),.mm,.kaki{white-space:pre-line} /* 書いた改行を、そのまま見せる */
 /* 2027-01-02 「いいね」で入れた物：1 上の帯を1段に／2 並びにメモ／3 セリフを大きく真ん中に */
 .nt{display:block;padding:2px 2px 0;font-size:13px;line-height:1.45;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nt:empty{display:none}
 @media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main #card>#text:not(.scr){font-size:var(--tz,28px);line-height:1.55;margin-block:auto}}
@@ -502,8 +503,9 @@ const b64=t=>{let s='';for(const c of new TextEncoder().encode(t))s+=String.from
 const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 // Claudeのページの保存場所と同じ形で使えるようにしたもの。印は作品ごとに marks/作品.json へまとめる
 const LATER='つながる所で開くと、送ります';
+const yonda={F:{},sha:{},no:{}}; // 読めた印。途中でつながりが切れて、はじめからやり直す時も捨てない（次は、残りだけを読む）
 async function ghdb(){
-  const F={},sha={},olds={},wait=[],subs=[],no={};let pend={},running=false,timer,loaded=false,kari=false,bad=false,until=0; // no：古い返事を捨てるための番号　olds：ここから書きかえる前の版（保存した直後に古い中身が返ってきても、もどさない）
+  const {F,sha,no}=yonda,olds={},wait=[],subs=[];let pend={},running=false,timer,loaded=false,kari=false,bad=false,until=0; // no：古い返事を捨てるための番号　olds：ここから書きかえる前の版（保存した直後に古い中身が返ってきても、もどさない）
   try{pend=JSON.parse(localStorage.srpend||'{}')}catch{}
   let full=false; // 端末に控えられない時
   const box=fn=>{let o={};try{o=JSON.parse(localStorage.srpend||'{}')}catch{}fn(o);try{localStorage.srpend=JSON.stringify(o);full=false}catch{full=true}};
@@ -525,7 +527,8 @@ async function ghdb(){
     const r=await gh('marks');if(!r.ok&&r.status!==404)throw 0;
     const l=r.ok?await r.json():[];
     const ch=l.filter(x=>x.name.endsWith('.json')).map(x=>[x.name.slice(0,-5),x.sha]).filter(([f,h])=>sha[f]!==h&&!olds[f]?.has(h));
-    await Promise.all(ch.map(([f])=>read(f).catch(e=>{if(!(e instanceof SyntaxError))throw e;F[f]??={}}))); // こわれたファイルは、とばす
+    let i=0,ng=false;const yomu=async()=>{while(i<ch.length&&!ng){const f=ch[i++][0];await read(f).catch(e=>{if(e instanceof SyntaxError)F[f]??={};else ng=true})}}; // こわれたファイルは、とばす
+    await Promise.all(Array.from({length:50},yomu));if(ng)throw 0; // いっぺんに読むのは50こまで（GitHub は、同時に100こまでしか受けない）
     const gone=r.ok?Object.keys(sha).filter(f=>!olds[f]&&!l.some(x=>x.name===f+'.json')):[];for(const f of gone){delete F[f];delete sha[f]} // 保管場所から消えた物は、こちらも消す
     if(ch.length||gone.length||!loaded){loaded=true;hikae();emit();if(kari){kari=false;if(D&&ready&&!busyNow()&&begin())toast('別の端末の続きに移りました')}}
   }
@@ -751,7 +754,7 @@ function drawPC(it){
 // 全体（とパソコンのまん中）の1つの文：印のある所は、頭に小さく印の名前。直す文が決まっていれば、その文を出す
 function inside(x,now){
   const k=m(x),t=!now&&k.verdict==='fix'&&k.newText?.trim();
-  return[two(k)?el('em',{textContent:t?'直す（新しい文）':NAME[k.verdict]}):isNew(x)?el('em',{textContent:'prev'in x||x.also?'変わった所':`前の版で「${NAME[past(x).verdict]}」`}):null,x.kind==='screen'?'画面：':null,...(t?[soft(t)]:rich(x.text,x.prev))].filter(Boolean);
+  return[two(k)?el('em',{textContent:t?'直す（新しい文）':NAME[k.verdict]}):isNew(x)?el('em',{textContent:'prev'in x||x.also?'変わった所':`前の版で「${NAME[past(x).verdict]}」`}):null,x.kind==='screen'?'画面：':null,...(t?[el('span',{className:'kaki',textContent:t})]:rich(x.text,x.prev))].filter(Boolean);
 }
 // 書いている間の入力らん（edit が own なら直す文、note ならひとこと）
 function writer(it,k,redraw,hint='例：もっと驚きが伝わるように'){
@@ -1111,9 +1114,9 @@ const anWide=()=>{if($('idea').open)$('idea').close();if(PC.matches)anFill()};
 const memo=x=>el('button',{className:'mm',onclick:()=>write(x)},note(x)?el('small',{textContent:'メモ'}):null,note(x)||'メモを書く');
 function write(x){
   const I=$('idea'),a=el('textarea',{rows:3,value:note(x),placeholder:'自分用のメモ','aria-label':'自分用のメモ'});
-  const end=()=>{if(!w.isConnected)return;I.classList.remove('memo');w.replaceWith(memo(x));x.c.w=0;if(!PC.matches)scrollTo(0,0);if(AL[ai])show(ai)},w=el('div',{className:'mw'},a,el('button',{textContent:'できた',onclick:end}));
+  const end=key=>{if(!w.isConnected)return;I.classList.remove('memo');w.replaceWith(memo(x));x.c.w=0;if(!PC.matches)scrollTo(0,0);if(AL[ai])show(ai);if(key===true)x.c.querySelector('.mm')?.focus({preventScroll:true})},w=el('div',{className:'mw'},a,el('button',{textContent:'できた',onclick:end}));
   a.oninput=()=>{putTo(x.k,x.d,x,{note:bare(a.value)},700);anPaint()};
-  a.onkeydown=e=>{if(!e.isComposing&&(e.key==='Escape'||e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();e.stopPropagation();end()}};
+  a.onkeydown=e=>{if(!e.isComposing&&(e.key==='Escape'||e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();e.stopPropagation();end(true)}};
   a.onblur=()=>setTimeout(()=>{if(document.activeElement!==a)end()},200);
   I.classList.add('memo');x.c.querySelector('.mm').replaceWith(w);x.c.scrollTop=PC.matches?x.c.scrollHeight:0;a.focus({preventScroll:true});a.setSelectionRange(a.value.length,a.value.length);
 }
