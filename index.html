@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-seYs/ydJp24Q8Tc5WkAKLNJRl0IhNLyzXJ0Bc0dHT/c='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="d0c4274a78c0"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UxShHuH0TdEoNIDRgRzFm6P8xp7VmnojqqEAdEOmzAE='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="32458f2277c6"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -35,7 +35,7 @@ kbd,kbd:empty{display:none!important}
 
 /* ---- 上の帯（スマホの縦：1段めに切りかえ・ベル・一覧、2段めに題。知らせは題の右に出すので、高さは変わらない） ---- */
 header{position:sticky;top:0;z-index:2;flex:none;display:flex;gap:0 8px;align-items:center;padding:max(8px,calc(var(--top) + var(--blur))) 16px 8px;background:var(--bg)}
-#mode{flex:none;display:grid;grid-template-columns:repeat(2,1fr);gap:2px;width:164px;padding:3px;border-radius:12px;background:var(--soft)}#mode button{position:relative;min-height:38px;padding:0;border-radius:9px;background-color:transparent;font-size:15px}#mode [aria-pressed=true]{background-color:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.22);font-weight:700}#mode i,#new{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--fix)}
+:is(#mode,#nsel){flex:none;display:grid;grid-template-columns:repeat(2,1fr);gap:2px;width:164px;padding:3px;border-radius:12px;background:var(--soft)}:is(#mode,#nsel) button{position:relative;min-height:38px;padding:0;border-radius:9px;background-color:transparent;font-size:15px}#mode [aria-pressed=true]{background-color:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.22);font-weight:700}#mode i,#nsel i,#new{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--fix)}
 #works{flex:0 99 auto;display:flex;align-items:center;gap:8px;height:44px;padding:0;background:none;text-align:left;border-radius:6px}
 h1{margin:0;font-size:15px;line-height:20px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}
 .v{font-weight:400;color:var(--sub)}
@@ -305,15 +305,17 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 @media(max-width:999px) and (orientation:portrait){#im button{background-color:transparent}#im{margin-top:4px}#ig button{min-height:72px}body.fixing:not(.video) #move button:not(#next){background-color:transparent}body:not(.video) #pic{padding-top:10px}body:not(.video) main .frame:not(:has(img)){border-color:transparent;background:light-dark(#f4f4f6,#1c1c1e)}body:not(.video) main #card{padding-top:8px} /* 上に足した6pxを、箱の下でつめる（長い文の字が小さくならないように） */#rows{padding-top:10px}#rows button{border:0!important;border-radius:14px!important;padding:12px 14px!important;margin-bottom:8px;background:color-mix(in srgb,var(--c,var(--sub)) 9%,var(--card))}}
 /* 「確認⇔案」を、なめらかに入れかえる：上の帯の物は、どちらの画面でも同じ場所。つまみだけがすべり、下は、前の画面の上に次の画面を重ねて出す（動きは、押して切りかえた時の .sw だけ） */
 #openlist{margin-left:auto}#bell{margin-left:0}.ideas #openlist{opacity:0;visibility:hidden}.ideas header::after{opacity:0}
-#mode{position:relative}#mode::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 4px);border-radius:9px;background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.22)}.ideas #mode::before{transform:translateX(calc(100% + 2px))}
-#mode button{font-weight:600;color:var(--sub)}#mode [aria-pressed=true]{background-color:transparent;box-shadow:none;font-weight:600;color:var(--ink)}
-.sw #mode::before{transition:transform .26s cubic-bezier(.3,.7,.1,1)}.sw #mode button{transition:color .2s}.sw #openlist{transition:opacity .2s,visibility .2s}.sw header{transition:box-shadow .2s}.sw header::after{transition:opacity .2s}
+:is(#mode,#nsel){position:relative}:is(#mode,#nsel)::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 4px);border-radius:9px;background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.22)}.ideas #mode::before,#nsel[data-k=app]::before{transform:translateX(calc(100% + 2px))}
+:is(#mode,#nsel) button{font-weight:600;color:var(--sub)}:is(#mode,#nsel) [aria-pressed=true]{background-color:transparent;box-shadow:none;font-weight:600;color:var(--ink)}
+.sw #mode::before,#nsel::before{transition:transform .26s cubic-bezier(.3,.7,.1,1)}.sw #mode button,#nsel button{transition:color .2s}.sw #openlist{transition:opacity .2s,visibility .2s}.sw header{transition:box-shadow .2s}.sw header::after{transition:opacity .2s}
 .in,.sw #title,.sw #works::after{animation:deru .2s}.in{z-index:1;background:var(--bg)}:is(main,#an).out{position:fixed;z-index:0;pointer-events:none}@keyframes deru{from{opacity:0}}
 #works{position:relative}.gh{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;gap:inherit;pointer-events:none;opacity:0;animation:kieru .2s}@keyframes kieru{from{opacity:1}}
 @media(max-width:999px) and (orientation:portrait){.ideas #openlist{position:absolute;right:68px}}
 /* 2027-01-02 「いいね」で入れた物：17 作品を選ぶ画面は題が先（字を少なく）／19 一覧の上の説明をなくす／20 「確認」の題を2行に（.two は題そのものに付ける。切りかえで消えていく題も、同じ大きさのまま消える） */
 #how:empty{display:none}
 @media(max-width:999px) and (orientation:portrait){#works{gap:6px}#works h1.two{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:1.35;word-break:normal}#works h1.two .v{display:none}}
+/* お知らせは2つに分ける：左が「台本・動画・案」（届いた物）、右が「アプリの更新」。つまみは「確認・案」と同じ形 */
+#nsel{width:auto;margin:0 16px 12px}#nrows{position:relative}#nrows>.out{position:absolute;inset:0 0 auto;pointer-events:none}@media(min-width:1000px){#nsel{margin-inline:20px}}
 </style>
 </head>
 <body class="wait">
@@ -348,7 +350,7 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 <dialog id="pick" class="sheet" aria-labelledby="pt"><div class="hd"><i class="grab"></i><div class="top"><h2 id="pt">確認するものを選ぶ</h2><button class="x" aria-label="閉じる"></button></div></div><div class="sb"><div class="rows" id="wrows"></div><div id="look" role="group" aria-label="画面の明るさ"><button data-l="light">ライト</button><button data-l="dark">ダーク</button><button data-l="">自動</button></div></div></dialog>
 <dialog id="key" aria-labelledby="kt"><h2 id="kt">鍵を貼ってください</h2><p class="sub">GitHubで作った鍵です。この端末だけに残ります。</p><form id="kf"><input id="kv" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="鍵"><p id="keymsg" role="status"></p><button id="kgo">はじめる</button></form><details id="mk"><summary class="ar">鍵の作り方</summary><ol><li><a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=script-review&amp;expires_in=366&amp;contents=write">GitHubの「鍵を作る」画面を開く</a></li><li>「Only select repositories」→「Select repositories」の順に押して、script-review-tool を選ぶ</li><li>いちばん下の「Generate token」を押す（もう一度出たら、また押す）</li><li>出てきた文字をコピーして、ここに貼る</li></ol></details></dialog>
 <dialog id="whole" class="sheet" aria-label="全体"><div class="hd"><i class="grab"></i></div><div class="sb" id="wbody" tabindex="-1"></div><div class="top" id="wbar"><label class="dd"><select id="chap" aria-label="章を選ぶ"></select></label><button id="closewhole">閉じる</button></div></dialog>
-<dialog id="news" class="sheet" aria-labelledby="nt"><div class="hd"><i class="grab"></i><div class="top"><h2 id="nt">更新のお知らせ</h2><button class="x" aria-label="閉じる"></button></div></div><div class="sb"><div id="nrows"></div><button id="upd" hidden>最新の版を読み込む</button></div></dialog>
+<dialog id="news" class="sheet" aria-labelledby="nt"><div class="hd"><i class="grab"></i><div class="top"><h2 id="nt">お知らせ</h2><button class="x" aria-label="閉じる"></button></div><div id="nsel" role="group" aria-label="お知らせの種類"><button data-k="mono">台本・動画・案<i hidden></i></button><button data-k="app">アプリの更新<i hidden></i></button></div></div><div class="sb"><div id="nrows"><div></div><div></div></div><button id="upd" hidden>最新の版を読み込む</button></div></dialog>
 <dialog id="list" class="sheet" aria-labelledby="lt"><div class="hd"><i class="grab"></i><div class="top"><h2 id="lt">一覧<small id="lsum"></small></h2><button class="x" aria-label="閉じる"></button></div></div><div class="sb">
 <p class="sub" id="how">見終わったら、Claudeに「見終わった」と伝えてください。印のない所は、そのままにします。</p>
 <button id="only" hidden></button>
@@ -1230,7 +1232,7 @@ async function connect(){
   try{db=GH?await ghdb():await window.claude?.use('db')}catch{db=null}
   if(!db&&GH){clearTimeout(slow);info='つながるのを待っています';saveState();setTimeout(connect,5000);return}
   if(!db)return fail('保存できません（一覧からコピー）');
-  db.doc('state/bell').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;seen=Math.max(seen||0,s.data()?.seen||0);bell()},()=>{});
+  db.doc('state/bell').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;const d=s.data()||{};seen=Object.fromEntries(NK.map(k=>[k,Math.max(seen?.[k]||0,d.seen||0,d[k]||0)]));bell();if($('news').open)nSaw()},()=>{});
   db.collection('marks').onSnapshot(s=>{
     const got={};for(const d of s.docs)got[d.id]=d.data();
     marks={...got,...dirty};
@@ -1323,8 +1325,18 @@ function look(v,save){
 {let v='light';try{v=localStorage.look??'light'}catch{}look(v)} // 選んでいなければライト
 $('look').onclick=e=>{const b=e.target.closest('button');if(b)look(b.dataset.l,true)};
 /* ---- お知らせ ---- */
-let U=null,seen=null; // seen：見た番号。印と同じ場所に保存し、スマホとパソコンでそろえる
-const bell=()=>{$('new').hidden=seen===null||!U?.some(u=>u.n>seen);$('bell').setAttribute('aria-label',$('new').hidden?'お知らせ':'お知らせ（新しいものがあります）')};
+// 2つに分けて出す：mono＝届いた物（台本・動画・案。お知らせに、作品の名前 id が付いている）、app＝アプリの更新（id がない）
+const NK=['mono','app'],nkind=u=>u.id?'mono':'app';
+let U=null,seen=null,nk='mono',nTop={}; // seen：それぞれの、見た番号。印と同じ場所に保存し、スマホとパソコンでそろえる　nTop：いま並べてある物の、いちばん新しい番号
+const nNew=u=>!!seen&&u.n>seen[nkind(u)],nAny=k=>!!U?.some(u=>nkind(u)===k&&nNew(u));
+const bell=()=>{
+  $('new').hidden=!NK.some(nAny);$('bell').setAttribute('aria-label',$('new').hidden?'お知らせ':'お知らせ（新しいものがあります）');
+  for(const b of $('nsel').children){const n=b.lastChild;n.hidden=!nAny(b.dataset.k);n.hidden?b.removeAttribute('aria-label'):b.setAttribute('aria-label',b.firstChild.data+'（新しいものがあります）')}
+};
+function nSaw(){ // いま出している方だけを、見たことにする（seen の番号までは、どちらも見た物。前の形のアプリも、この番号を読む）
+  if(!db||!seen||!(nTop[nk]>seen[nk]))return;
+  seen[nk]=nTop[nk];bell();db.doc('state/bell').set({...seen,seen:Math.min(seen.mono,seen.app)}).catch(()=>{});
+}
 function day(at){
   const k=at.slice(0,10),[y,mo,d]=k.split('-').map(Number),t=new Date(),yes=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1);
   return`${k===iso(t)?'今日 ':k===iso(yes)?'昨日 ':''}${mo}月${d}日（${'日月火水木金土'[new Date(y,mo-1,d).getDay()]}）`;
@@ -1333,14 +1345,24 @@ function newsRows(us){
   let prev='';
   return us.flatMap(u=>{
     const at=u.at||u.date,d=day(at),out=d===prev?[]:[el('h3',{textContent:d})];prev=d;
-    out.push(el('details',{className:'u'},el('summary',{className:'ar'},el('span',{},el('time',{},at.slice(11).replace(/^0/,''),seen!==null&&u.n>seen?el('em',{textContent:'新着'}):null),el('b',{textContent:u.title}))),el('ul',{},u.items.map(t=>el('li',{textContent:t})))));
+    out.push(el('details',{className:'u'},el('summary',{className:'ar'},el('span',{},el('time',{},at.slice(11).replace(/^0/,''),nNew(u)?el('em',{textContent:'新着'}):null),el('b',{textContent:u.title}))),el('ul',{},u.items.map(t=>el('li',{textContent:t})))));
     return out});
 }
-$('bell').onclick=()=>{
-  V?.pause();const u=U||[],old=u.slice(5);
-  $('nrows').replaceChildren(...(u.length?newsRows(u.slice(0,5)):[el('p',{textContent:U?'まだ更新はありません。':'お知らせを読み込めませんでした。'})]),...(old.length?[el('details',{className:'m'},el('summary',{className:'ar',textContent:`前の更新 ${old.length}件`}),...newsRows(old))]:[]));
-  $('news').showModal();toTop('news');
-  if(db&&seen!==null&&u.some(x=>x.n>seen)){seen=Math.max(...u.map(x=>x.n));bell();db.doc('state/bell').set({seen}).catch(()=>{})}
+const nPane=k=>$('nrows').children[NK.indexOf(k)];
+function nPick(k){nk=k;$('nsel').dataset.k=k;for(const b of $('nsel').children)b.setAttribute('aria-pressed',b.dataset.k===k);for(const x of NK)nPane(x).hidden=x!==k}
+function nSwap(k){ // つまみだけがすべり、下は、前の並びの上に次の並びを重ねて出す
+  const o=nPane(nk),n=nPane(k),sb=$('nrows').parentNode,y=sb.scrollTop;nSwap.end?.();nPick(k);sb.scrollTop=0;nSaw();if(calm())return;
+  o.hidden=false;o.className='out';o.style.top=-y+'px';n.animate([{opacity:0},{}],200);o.animate([{},{opacity:0}],{duration:200,fill:'forwards'});
+  const e=setTimeout(nSwap.end=()=>{clearTimeout(e);nSwap.end=null;for(const a of o.getAnimations())a.cancel();o.hidden=o!==nPane(nk);o.removeAttribute('class');o.removeAttribute('style')},200);
+}
+$('nsel').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==nk)nSwap(b.dataset.k)};
+$('bell').onclick=()=>{ // 新しい物が来ている方を出す（両方なら、届いた物が先）
+  V?.pause();nSwap.end?.();
+  for(const k of NK){
+    const u=(U||[]).filter(x=>nkind(x)===k),old=u.slice(5);nTop[k]=u[0]?.n||0;
+    nPane(k).replaceChildren(...(u.length?newsRows(u.slice(0,5)):[el('p',{textContent:U?'まだお知らせはありません。':'お知らせを読み込めませんでした。'})]),...(old.length?[el('details',{className:'m'},el('summary',{className:'ar',textContent:`前の${k==='app'?'更新':'お知らせ'} ${old.length}件`}),...newsRows(old))]:[]));
+  }
+  nPick(NK.find(nAny)||'mono');$('news').showModal();toTop('news');nSaw();
 };
 $('upd').hidden=!GH;
 $('upd').onclick=async()=>{ // ページも台本も印も、いちばん新しいものを読み直す
