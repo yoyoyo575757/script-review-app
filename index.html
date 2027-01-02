@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJXKZb3wla/Rn24Q272CpL3BB5RieFX+U9I48+7Jh6A='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="1170a7344a21"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0zL2j+xKfoCmcK2I8BCpgepFo/pkitYCZfyu2CKRBoM='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="fa6539088dcc"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -430,11 +430,11 @@ async function gh(path,o={}){
 }
 // 圏外や電波の弱い所でも開けるように、読んだ台本と印を、この端末に控えておく
 const KEPT='https://data.local/',vault=GH&&window.caches?caches.open('sr-data').catch(()=>null):null;
-let wait=2500; // 控えを出すまで待つ時間。1度おくれたら、次からは待たない
+const MATSU=1200;let wait=MATSU; // 控えを出すまで待つ時間。1度おくれたら、次からは待たない
 async function kept(path){ // ふだんはネットの物。待っても来ない時と圏外の時は、前に読んだ物
   const box=await vault,old=await box?.match(KEPT+path);let used='';
   const net=gh('公開するファイル/'+path,{raw:true,ref:'main'}).then(async r=>{
-    wait=2500;if(r.ok&&box){box.put(KEPT+path,r.clone()).catch(()=>{});if(used&&await r.clone().text()!==await used){stale=true;setTimeout(renew,500)}} // 控えで始めたあとに違う物が届いたら、読み直す
+    wait=MATSU;if(r.ok&&box){box.put(KEPT+path,r.clone()).catch(()=>{});if(used&&await r.clone().text()!==await used){stale=true;setTimeout(renew,500)}} // 控えで始めたあとに違う物が届いたら、読み直す
     return r});
   if(!old)return net;
   const use=()=>{wait=0;if(path.endsWith('.json'))used=old.clone().text();return old};
@@ -469,7 +469,7 @@ const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')
 // Claudeのページの保存場所と同じ形で使えるようにしたもの。印は作品ごとに marks/作品.json へまとめる
 const LATER='つながる所で開くと、送ります';
 async function ghdb(){
-  const F={},sha={},olds={},wait=[],subs=[],no={};let pend={},running=false,timer,loaded=false,bad=false,until=0; // no：古い返事を捨てるための番号　olds：ここから書きかえる前の版（保存した直後に古い中身が返ってきても、もどさない）
+  const F={},sha={},olds={},wait=[],subs=[],no={};let pend={},running=false,timer,loaded=false,kari=false,bad=false,until=0; // no：古い返事を捨てるための番号　olds：ここから書きかえる前の版（保存した直後に古い中身が返ってきても、もどさない）
   try{pend=JSON.parse(localStorage.srpend||'{}')}catch{}
   let full=false; // 端末に控えられない時
   const box=fn=>{let o={};try{o=JSON.parse(localStorage.srpend||'{}')}catch{}fn(o);try{localStorage.srpend=JSON.stringify(o);full=false}catch{full=true}};
@@ -493,7 +493,7 @@ async function ghdb(){
     const ch=l.filter(x=>x.name.endsWith('.json')).map(x=>[x.name.slice(0,-5),x.sha]).filter(([f,h])=>sha[f]!==h&&!olds[f]?.has(h));
     await Promise.all(ch.map(([f])=>read(f).catch(e=>{if(!(e instanceof SyntaxError))throw e;F[f]??={}}))); // こわれたファイルは、とばす
     const gone=r.ok?Object.keys(sha).filter(f=>!olds[f]&&!l.some(x=>x.name===f+'.json')):[];for(const f of gone){delete F[f];delete sha[f]} // 保管場所から消えた物は、こちらも消す
-    if(ch.length||gone.length||!loaded){loaded=true;hikae();emit()}
+    if(ch.length||gone.length||!loaded){loaded=true;hikae();emit();if(kari){kari=false;if(D&&ready&&!busyNow()&&begin())toast('別の端末の続きに移りました')}}
   }
   async function write(f){
     for(let n=0;n<4;n++){
@@ -532,7 +532,7 @@ async function ghdb(){
   const set=(f,k,v)=>new Promise((ok,ng)=>{(pend[f]??={})[k]=v;keep(f,k,v);wait.push([ok,ng,f]);later()});
   const now1=load();now1.catch(()=>{});const old=await(await(await vault)?.match(KEPT+'marks'))?.json().catch(()=>null);
   if(!old)await now1;
-  else if(!await Promise.race([now1.then(()=>true,()=>false),new Promise(r=>setTimeout(r,wait,false))])&&!loaded){Object.assign(F,old.F);Object.assign(sha,old.sha)} // すぐ読めない時は、前に読んだ印で始める（届いたら、入れ替わる）
+  else if(!loaded){kari=true;Object.assign(F,old.F);Object.assign(sha,old.sha)} // 前に読んだ印で、待たずに始める（届いたら、入れ替わる）
   if(Object.keys(pend).length)later();
   let last=0;const pull=()=>{if(document.hidden||running)return;if(Object.keys(pend).length)return run();if(Date.now()-last<3000)return;last=Date.now();load().catch(()=>{})};
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Object.keys(pend).length)run()}else pull()});
@@ -938,7 +938,7 @@ function sets(){
 const using=()=>$('idea').matches(':modal')||document.activeElement?.tagName==='TEXTAREA'; // 大きく見ている間と、メモを書いている間は、並びを変えない
 let ano=0; // 古い読み込みの返事を、捨てるための番号
 const which=id=>{const G=sets();return[id,newSet(),last().an].map(i=>G.find(x=>x.id===i)).find(Boolean)||G[0]}; // 次に開くまとまり
-const readSet=g=>Promise.all(g.ws.map(async w=>{if(!AD[w.id])try{const r=await get(`data/${w.id}.json`);if(r.ok)AD[w.id]=await r.json()}catch{}}));
+const readSet=g=>Promise.all(g.ws.map(async w=>{if(!AD[w.id])try{AD[w.id]=await read(w.id)}catch{}}));
 const lay=g=>{const all=g.ws.map(w=>AD[w.id]).filter(Boolean).flatMap(d=>d.scenes.map(s=>({kind:'idea',id:s.id,text:s.text,s,d,k:`v${d.id}-${s.id}`}))),re=new Set(all.map(x=>x.s.again));return all.filter(x=>!re.has(x.k))}; // 直して出し直した案があれば、前の案は並べない
 async function openSet(id){
   const g=which(id),n=++ano;if(!g)return void $('angrid').replaceChildren(el('p',{className:'sub',textContent:'案は、まだありません。'}));
@@ -951,7 +951,7 @@ async function openSet(id){
   if(ds.length<g.ws.length)openSet.t=setTimeout(()=>{if(mode)openSet(g.id)},6000); // つながらなかった分は、あとでもう一度
   if(A.sig===sig&&A.got===ds.length||A.got>0&&using())return;
   A={...g,sig,got:ds.length,items:lay(g)};
-  setLast(l=>{l.an=g.id;for(const d of ds)l['s'+d.id]=1});anFill();dots();
+  setLast(l=>{l.an=g.id;l.anw=g.ws.map(w=>w.id);for(const d of ds)l['s'+d.id]=1});anFill();dots();
 }
 function pickSet(){
   $('pt').textContent='見る案を選ぶ';
@@ -1242,25 +1242,29 @@ async function connect(){
 function begin(){
   const i=items.findIndex(isNew),nw=first;
   if(moved||mode){first=false;return}
+  let to=false; // 別の端末の続きへ移ったか
   if(first&&!D.video&&i>=0){filter='diff';setLast(l=>{l['f'+D.id]='diff'});go(i)}
-  else{let at=-1,t=lastT;items.forEach((x,i)=>{const u=marks[key(x)]?.updatedAt||'';if(u>t){t=u;at=i}});if(at>=0&&at!==cur&&pass(items[at]))go(at)}
+  else{let at=-1,t=lastT;items.forEach((x,i)=>{const u=marks[key(x)]?.updatedAt||'';if(u>t){t=u;at=i}});if(at>=0&&at!==cur&&pass(items[at])){go(at);to=true}}
   first=false;
   if(nw)setLast(l=>{delete l.whole});
   if(last().whole&&!PC.matches&&!document.querySelector('dialog[open]'))openWhole(); // 全体を読んでいる途中で閉じた時は、その続きから
+  return to;
 }
 
 /* ---- 開く ---- */
 /* 手のあいた時に、もう片方の画面の中身を先に読んでおく（はじめて切りかえた時も、すぐ出る） */
-const early={}; // 先に読んだ台本。1度だけ使う
+const early={}; // 先に読んでいる物。1度だけ使う
+const ahead=i=>{const p=`data/${i}.json`;if(!early[p]){const e=early[p]=get(p).then(r=>{if(!r.ok)throw 0;return r.json()});e.catch(()=>{if(early[p]===e)delete early[p]})}return early[p]}; // 読めなかった時は、次にまた読む
+const read=i=>{const e=ahead(i);delete early[`data/${i}.json`];return e};
 const recent=()=>{const l=last();return works().reduce((a,w)=>(l['t'+w.id]||'')>(l['t'+a.id]||'')?w:a).id}; // 「確認」で、最後に見ていた物
 function soon(){
   if(!mode){const g=which();if(g)readSet(g).then(()=>{for(const x of lay(g).filter(x=>x.s.img).slice(0,PC.matches?16:4))ill(x)});return}
   if(D||!works().length)return;
-  const id=recent(),n=latest(id),p=`data/${n&&!last()['s'+n.id]?n.id:id}.json`;early[p]??=get(p).then(r=>r.ok?r.json():null).catch(()=>null);
+  const id=recent(),n=latest(id);ahead(n&&!last()['s'+n.id]?n.id:id);
 }
 async function open(id,at){
   const w=W.find(x=>x.id===id)||W[0],t=D&&setTimeout(toast,500,'開いています');let d;
-  try{const p=`data/${w.id}.json`;d=await early[p];delete early[p];if(!d){const r=await get(p);if(!r.ok)throw 0;d=await r.json()}}
+  try{d=await read(w.id)}
   catch{if(D)toast('つながらないので、開けませんでした');return false}finally{clearTimeout(t)}
   $('toast').hidden=true;
   if(!mode)window.history.replaceState(null,'','#w'+w.id);
@@ -1400,8 +1404,9 @@ addEventListener('online',()=>{if(!D&&W.length+(failed.t||0))start()});
 async function start(h){
   if(starting||D)return;starting=true;clearTimeout(failed.t);
   if(GH&&!tok)await askKey();
+  const l=last();for(const i of l.mode==='an'?l.anw||[]:l.id?[l.id]:[])ahead(i); // 前に見ていた物は、一覧と同時に読み始める（1つずつ待たない）
   try{const r=await get('works.json');if(!r.ok)throw 0;W=await r.json()}catch{return failed(h)}
-  const l=last(),hash=location.hash,w=W.find(w=>'#w'+w.id===hash)||W.find(w=>w.id===(h?.id||l.id));
+  const hash=location.hash,w=W.find(w=>'#w'+w.id===hash)||W.find(w=>w.id===(h?.id||l.id));
   if(h){moved=true;if(h.dirty){Object.assign(dirty,h.dirty);Object.assign(marks,h.dirty)}}
   // 前に見ていた画面（確認か案）から始める。「確認」の作品は、そちらへ切りかえた時に読む
   if(!h&&ideas().length&&(hash==='#an'||(hash===`#w${w?.id}`||l.mode===undefined?w?.kind==='案':l.mode==='an')))setMode('an',hash===`#w${w?.id}`?gid(w):'');
