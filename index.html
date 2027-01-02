@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7utHm3ypHN5eSN1gWcXIjBcxQ8GAGSPxh6AYAklnPLk='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="5c00bbce88a1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vTdWj7MtAsmCQZsda1u2yNIoYsbJCzcyYih1f8i00lI='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="7bf35a4e226d"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1209,6 +1209,23 @@ function openWhole(){
 }
 $('chap').onchange=e=>{$('wbody').scrollTop=heads[e.target.selectedIndex].offsetTop-8};
 $('closewhole').onclick=()=>shut($('whole'));
+/* スマホの向きや窓の幅が変わっても、見ていた所のまま（行の折れ方が変わるので、同じだけ送った所は、別の行になってしまう） */
+function stayAt(box,sel,bar){ // at：見ていた行の [番号, 上からの高さ, 行の高さ]　own：自分で置き直した所（手で送るまでは、at を変えない＝向きを戻すと、元の所に戻る）
+  let w=0,at=null,own=-1,t;
+  const top=()=>Math.max(box.getBoundingClientRect().top,bar?.getBoundingClientRect().bottom||0),rs=()=>[...box.querySelectorAll(sel)];
+  const note=()=>{
+    if(box.clientWidth!==w||box.scrollTop===own)return;
+    const y=top(),L=rs(),i=box.scrollTop>0?L.findIndex(r=>{const b=r.getBoundingClientRect();return b.height&&b.top+b.height/2>y}):-1,b=L[i]?.getBoundingClientRect();
+    own=-1;at=b?[i,b.top-y,b.height]:null;
+  };
+  box.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(note,100)},{passive:true});
+  new ResizeObserver(()=>{
+    const c=box.clientWidth,r=c&&w&&at&&rs()[at[0]];if(c===w)return;
+    if(r){const b=r.getBoundingClientRect(),y=at[1];box.scrollTop+=b.top-top()-(y<0?y*b.height/at[2]:Math.min(y,box.clientHeight*.3));own=box.scrollTop}
+    w=c;if(!c)at=null; // 閉じた時は、忘れる
+  }).observe(box);
+}
+stayAt($('wbody'),'.r');stayAt($('list').querySelector('.sb'),'#rows button');stayAt($('anbox'),'#angrid button',$('anfl'));
 $('whole').addEventListener('close',()=>setLast(l=>{delete l.whole}));
 /* 全体や一覧を開いたまま、押した文に印をつける（スマホの台本）。カードと下のボタンを、この画面へ移して使う */
 const foot=document.querySelector('footer');
