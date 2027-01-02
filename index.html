@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b+5Qu4ib04hh0EXOak214yNTUtbkND70DbGQXkJN2Q8='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="47680df3e1de"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJXKZb3wla/Rn24Q272CpL3BB5RieFX+U9I48+7Jh6A='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="1170a7344a21"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -40,7 +40,7 @@ header{position:sticky;top:0;z-index:2;flex:none;display:flex;gap:0 8px;align-it
 h1{margin:0;font-size:15px;line-height:20px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}
 .v{font-weight:400;color:var(--sub)}
 #save{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#save.bad{color:var(--fix);font-weight:600}
-#works::after,.dd::after,.ar::after{content:"";flex:none;width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#works::after,.gh::after,.dd::after,.ar::after{content:"";flex:none;width:7px;height:7px;border:solid var(--sub);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 #bell{position:relative;flex:none;margin-left:auto;width:44px;padding:0;display:grid;place-items:center;background:none}
 #openlist{flex:none;min-width:86px;padding:0 8px;font-variant-numeric:tabular-nums}
 
@@ -76,7 +76,7 @@ footer{flex:none;margin-top:auto;padding:10px 16px max(10px,env(safe-area-inset-
 #pos{line-height:1.25}#pos b,#pos small{display:block}#pos b{font-weight:600}#pos small{font-variant-numeric:tabular-nums}#pos i{font-style:normal}
 #cancel,.fixing #verdicts,.fixing #pos{display:none}.fixing #cancel{display:block}.fixing #move{margin-top:0}
 #toast{position:fixed;z-index:5;left:16px;right:16px;top:calc(max(8px,var(--top) + var(--blur)) + var(--hd) + 4px);width:fit-content;margin-inline:auto;padding:11px 18px;border-radius:22px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 28px -8px rgb(0 0 0/.28);font-size:15px;line-height:1.5;text-align:center;pointer-events:none}
-.wait footer,.wait #openlist,.wait #bell{visibility:hidden}.wait #works::after{display:none}
+.wait footer,.wait #openlist{visibility:hidden}.wait #works::after{display:none}
 
 /* ---- 開く画面 ---- */
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(680px,calc(100vw - 32px));max-height:calc(100% - 2*max(24px,var(--top)));padding:18px;overflow:auto} /* iPhoneのアプリの 100vh は、本当の高さより時計の分だけ大きい。画面いっぱいの物には % か top・bottom を使う */
@@ -112,10 +112,8 @@ summary.ar::after{margin-right:9px}details[open]>summary.ar::after{transform:tra
 
 /* ---- スマホ ---- */
 @media(max-width:999px) and (orientation:portrait){
-html{--hd:80px}
-body:not(.ideas) header{flex-wrap:wrap;padding-bottom:0}body:not(.ideas) header::after{content:"";order:1;flex:0 0 100%}
-body:not(.ideas) #works{position:relative;order:2;flex:1 99 0;min-width:40%;height:36px}body:not(.ideas) #works::before{content:"";position:absolute;inset:-4px 0}body:not(.ideas) #save{order:3;max-width:60%}
-.ideas header{flex-wrap:wrap}.ideas #works{flex:1 1 0}.ideas #save{order:3;flex:0 0 100%}
+html{--hd:52px}header{flex-wrap:wrap}#mode{width:108px}#openlist{min-width:60px}
+#works{flex:1 1 0;min-width:0}#works::before{content:"";position:absolute;inset:-4px 0}#works h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#save{order:3;flex:0 0 100%}
 }
 @media(max-width:999px),(max-height:559px){
 .fixing.tight #mid,.typing #mid,.typing footer{display:none}
@@ -185,7 +183,7 @@ footer{grid-row:2;padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}#ve
 .video:has(.tate) #toast{top:calc(max(8px,var(--top) + var(--blur)) + var(--hd) + 4px)}
 }
 @media(max-height:559px) and (orientation:landscape) and (pointer:coarse){ /* 横にしたら、動画を大きく。右はしのボタンで印をつける */
-.video:not(.typing) header{display:none}
+.video:not(.typing,.ideas) header{display:none}
 .video:not(.fixing) main{grid-template-columns:minmax(0,1fr) 172px}
 .video:not(.fixing) #mid{overflow:hidden}.video:not(.fixing) #pic{height:100%;max-width:none;padding:0 0 max(4px,calc(env(safe-area-inset-bottom,0px) - 8px));display:grid;grid-template:minmax(0,1fr) 44px/minmax(0,1fr) auto;column-gap:14px}
 .video:not(.fixing) .frame{grid-column:1/3;width:100%;height:100%;aspect-ratio:auto;max-height:none;border-radius:0}.video:not(.fixing) #card{padding:12px 16px}.video:not(.fixing) #card>.k{display:none}.video:not(.fixing) #card>#text{margin:auto 0;font-size:15px}.video:not(.fixing) #big,.video:not(.fixing) #card:has(#panel)>#text{display:none}.video:not(.fixing) #card>#panel{margin:auto 0;padding:0}.video:not(.fixing) #line{margin-left:12px}
@@ -196,7 +194,7 @@ footer{grid-row:2;padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}#ve
 }
 
 /* ---- 案（「確認」とは別の画面。絵の並びが入口で、押すと大きく開き、横にめくる） ---- */
-#an{display:none;flex:1;min-height:0;position:relative}.ideas #an{display:flex}.ideas main,.ideas #openlist{display:none}
+#an{display:none;flex:1;min-height:0;position:relative}:is(.ideas #an,#an.out){display:flex}.ideas main:not(.out){display:none}
 .want{--c:var(--want)}.maybe{--c:var(--keep)}.near1{--c:var(--unsure)}.no{--c:var(--sub)}
 .sg{display:block;flex:none;width:22px;height:22px}.sg svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 #anbox{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 calc(12px + env(safe-area-inset-right,0px)) 124px calc(12px + env(safe-area-inset-left,0px))}
@@ -265,7 +263,7 @@ kbd:not(:empty){display:inline-block!important;min-width:20px;margin-left:6px;pa
 #toast{position:static;grid-column:3;grid-row:2;align-self:start;justify-self:start;margin:min(100vh - 265px,400px) 20px 0;max-width:350px;z-index:1}
 .video.fixing #cancel{display:block}.video.fixing #pos{display:none}
 /* 案：左に並び、右に大きいカードと評価 */
-.ideas #an{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(420px,36vw,560px)}#anbox{padding:0 24px 40px}#anfl{padding:16px 0 14px}#anfl button{max-width:100px}#angrid:not(.tx){grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px 14px}
+:is(.ideas #an,#an.out){display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(420px,36vw,560px)}#anbox{padding:0 24px 40px}#anfl{padding:16px 0 14px}#anfl button{max-width:100px}#angrid:not(.tx){grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px 14px}
 #an::after{display:none}#angrid{padding-top:6px}#angrid button{scroll-margin:84px 0 24px}#angrid:not(.tx) [aria-current=true] .ph{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink);overflow:visible}#angrid [aria-current=true] img{border-radius:12px}#angrid [aria-current=true] .nm{font-weight:600}
 #ango,#idea .hd,#iclose b{display:none}#idea{position:static;width:auto;max-width:none;height:auto;max-height:none;margin:0;border-radius:0;border-left:1px solid var(--line);padding-top:16px}#iclose{background:none!important;pointer-events:none}#iclose small{font-size:15px}
 #iv{padding:14px 16px 20px}#ig button{min-height:84px}#ig kbd{margin:3px 0 0}#im{grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr)}#im button{font-size:15px}#toast2{left:auto;right:24px;top:76px;margin:0}
@@ -285,14 +283,13 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* 2027-01-02 「いいね」で入れた物：1 上の帯を1段に／2 並びにメモ／3 セリフを大きく真ん中に */
-@media(max-width:999px) and (orientation:portrait){html{--hd:52px}body:not(.ideas) header{padding-bottom:8px}body:not(.ideas) header::after{display:none}body:not(.ideas) #mode{width:108px}body:not(.ideas) #works{order:0;flex:1 1 0;min-width:0;height:44px}body:not(.ideas) #works h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.ideas) #save{flex:0 0 100%;max-width:none}body:not(.ideas) #openlist{min-width:60px}}
 .nt{display:block;padding:2px 2px 0;font-size:13px;line-height:1.45;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nt:empty{display:none}
 @media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main #card>#text:not(.scr){font-size:var(--tz,28px);line-height:1.55;margin-block:auto}}
 .tx button{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-content:center}.tx .mk{grid-column:2;grid-row:1/3}.tx :is(.nm,.nt){grid-column:1}.tx .nt{padding:0}#angrid .off .nt{opacity:.45}
 
 /* 2027-01-02 「いいね」で入れた物：4 評価の丸を絵の外に／5 画面の予定を中身の高さに */
 #angrid:not(.tx) button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:4px}#angrid:not(.tx) .ph{grid-column:1/3}#angrid:not(.tx) :is(.nm,.nt){grid-column:1}#angrid:not(.tx) .mk{position:static;grid-column:2;grid-row:2;align-self:start;margin-top:5px;width:24px;height:24px;background:none}#angrid:not(.tx) .mk .sg{width:20px;height:20px}#angrid:not(.tx) .mk[hidden]{display:none}
-@media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main .frame:not(:has(img)){aspect-ratio:auto;height:auto;min-height:0}body:not(.fixing):not(.video) main .frame:not(:has(img)) p{padding-block:36px 14px}}
+@media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main .frame:not(:has(img)){aspect-ratio:auto;height:auto;min-height:0}body:not(.fixing):not(.video) main .frame:not(:has(img)) p{padding-block:36px 10px}}
 
 /* 2027-01-02 「いいね」で入れた物：6 前後のセリフ／7 「直す」でも文を大きく */
 .cx{display:none}@media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main #card>.cx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0;font-size:16px;line-height:1.55;color:var(--sub)}body:not(.fixing):not(.video) main #card>.cx.a{margin-top:auto}body:not(.fixing):not(.video) main #card>.cx.a+#text:not(.scr){margin-top:14px}body:not(.fixing):not(.video) main #card>#text:not(.scr):has(~.cx.b){margin-bottom:14px}body:not(.fixing):not(.video) main #card>.cx.b{margin-bottom:auto}}
@@ -300,10 +297,20 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 
 @media(max-width:999px){#panel button{scroll-margin-bottom:34px}body.fixing:not(.typing) main #card.shita{-webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent);mask-image:linear-gradient(#000 calc(100% - 32px),transparent)}} /* 「直す」で、下に続きがある時 */
 /* 2027-01-02 「いいね」で入れた物：8 進みの線／9 めくるボタンの灰色をなくす／10 案を1列に／11 絵をはしまで */
-@media(max-width:999px) and (orientation:portrait){body:not(.ideas,.video) header{box-shadow:inset 0 -3px var(--soft)}body:not(.ideas,.video) header::after{display:block;content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--sumi,0)*100%);border-radius:0 2px 2px 0;background:var(--ink);transition:width .25s}body.typing header{box-shadow:none}body.typing header::after{display:none}}
+@media(max-width:999px) and (orientation:portrait){body:not(.ideas,.video) header{box-shadow:inset 0 -3px var(--soft)}body:not(.video) header::after{display:block;content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--sumi,0)*100%);border-radius:0 2px 2px 0;background:var(--ink);transition:width .25s}body.typing header{box-shadow:none}body.typing header::after{display:none}}
 @media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) #move button:not(.go){background-color:transparent}body:not(.fixing):not(.video) #verdicts button{min-height:72px}body:not(.fixing):not(.video) #move{margin-top:4px}}
 @media(max-width:999px) and (orientation:portrait){#angrid:not(.tx){grid-template-columns:minmax(0,1fr);gap:22px}#angrid:not(.tx) .ph{border-radius:16px}#angrid:not(.tx) .nm{font-size:18px;font-weight:600;padding-top:9px}#angrid:not(.tx) .nt{font-size:15px}#angrid:not(.tx) .mk{width:30px;height:30px;margin-top:8px}#angrid:not(.tx) .mk .sg{width:26px;height:26px}}
 @media(max-width:999px) and (orientation:portrait){#idea .hd{position:absolute;z-index:1;left:0;right:0;background:none}#idea .grab{background:rgb(255 255 255/.9);box-shadow:0 0 0 1px rgb(0 0 0/.16)}#idea:not(.memo) .cd.ton{padding-top:16px}#idea.thumb:not(.memo) .cd:has(.ph){padding-top:24px} /* サムネは、絵をそのまま見て選ぶので、つまみも角も絵に重ねない */#idea{overflow:hidden}.pg{padding:0}.cd{border-radius:0}.ct{padding:20px 22px 14px}.cd h2{font-size:28px}.st,.oc{font-size:17px}}
+/* 2027-01-02 「いいね」で入れた物：12 案を大きく見る時のめくるボタンも字だけ／13 「直す」の時も字だけ／14 画面の予定をうすい灰色の地に／15 「確認・案」を同じ大きさに（上の帯の決まりにまとめた）／16 一覧にもうすい色 */
+@media(max-width:999px) and (orientation:portrait){#im button{background-color:transparent}#im{margin-top:4px}#ig button{min-height:72px}body.fixing:not(.video) #move button:not(#next){background-color:transparent}body:not(.video) #pic{padding-top:10px}body:not(.video) main .frame:not(:has(img)){border-color:transparent;background:light-dark(#f4f4f6,#1c1c1e)}body:not(.video) main #card{padding-top:8px} /* 上に足した6pxを、箱の下でつめる（長い文の字が小さくならないように） */#rows{padding-top:10px}#rows button{border:0!important;border-radius:14px!important;padding:12px 14px!important;margin-bottom:8px;background:color-mix(in srgb,var(--c,var(--sub)) 9%,var(--card))}}
+/* 「確認⇔案」を、なめらかに入れかえる：上の帯の物は、どちらの画面でも同じ場所。つまみだけがすべり、下は、前の画面の上に次の画面を重ねて出す（動きは、押して切りかえた時の .sw だけ） */
+#openlist{margin-left:auto}#bell{margin-left:0}.ideas #openlist{opacity:0;visibility:hidden}.ideas header::after{opacity:0}
+#mode{position:relative}#mode::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 4px);border-radius:9px;background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.22)}.ideas #mode::before{transform:translateX(calc(100% + 2px))}
+#mode button{font-weight:600;color:var(--sub)}#mode [aria-pressed=true]{background-color:transparent;box-shadow:none;font-weight:600;color:var(--ink)}
+.sw #mode::before{transition:transform .26s cubic-bezier(.3,.7,.1,1)}.sw #mode button{transition:color .2s}.sw #openlist{transition:opacity .2s,visibility .2s}.sw header{transition:box-shadow .2s}.sw header::after{transition:opacity .2s}
+.in,.sw #title,.sw #works::after{animation:deru .2s}.in{z-index:1;background:var(--bg)}:is(main,#an).out{position:fixed;z-index:0;pointer-events:none}@keyframes deru{from{opacity:0}}
+#works{position:relative}.gh{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0;animation:kieru .2s}@keyframes kieru{from{opacity:1}}
+@media(max-width:999px) and (orientation:portrait){.ideas #openlist{position:absolute;right:68px}}
 </style>
 </head>
 <body class="wait">
@@ -311,8 +318,8 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 <div id="mode" role="group" aria-label="画面の切りかえ"><button data-m="" aria-pressed="true">確認<i hidden></i></button><button data-m="an" aria-pressed="false">案<i hidden></i></button></div>
 <button id="works" aria-haspopup="dialog"><h1 id="title">読み込んでいます</h1></button>
 <small id="save" role="status" hidden></small>
-<button id="bell" aria-label="お知らせ" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i id="new" hidden></i></button>
 <button id="openlist" aria-haspopup="dialog">一覧</button>
+<button id="bell" aria-label="お知らせ" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i id="new" hidden></i></button>
 </header>
 <main>
 <nav id="nav" aria-label="章の一覧"></nav>
@@ -901,12 +908,21 @@ async function setMode(m,id){
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===m);
   setLast(l=>{l.mode=m});head();saveState();dots();
   if(an){window.history.replaceState(null,'','#an');return openSet(id)}
-  if($('idea').open)$('idea').close();
+  if($('idea').open&&!PC.matches)$('idea').close(); // パソコンの右の案は、開いたまま
   if(D&&(!id||id===D.id)){window.history.replaceState(null,'','#w'+D.id);$('items').i='';draw();if(GH)openNew(latest(D.id))}
   else if(!await enter(id)&&!D&&!mode)failed(undefined,()=>{if(!mode&&!D)setMode('',id)});
   dots();
 }
-$('mode').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mode)setMode(b.dataset.m)};
+// 押して切りかえる時：前の画面をその場に残し、次の画面を上に重ねて出す
+function swap(m){
+  const main=document.querySelector('main'),[o,n]=m==='an'?[main,$('an')]:[$('an'),main],q=o.getBoundingClientRect(),t=$('title').cloneNode(true);
+  swap.end?.();if(calm())return setMode(m);
+  t.removeAttribute('id');const g=el('span',{className:'gh'},t);g.setAttribute('aria-hidden',true);g.style.width=$('works').clientWidth+'px';$('works').append(g);
+  for(const k of['left','top','width','height'])o.style[k]=q[k]+'px';
+  o.classList.add('out');n.classList.add('in');B.classList.add('sw');setMode(m);
+  const e=setTimeout(swap.end=()=>{clearTimeout(e);swap.end=null;g.remove();o.removeAttribute('style');o.classList.remove('out');n.classList.remove('in');B.classList.remove('sw')},280);
+}
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==mode)swap(b.dataset.m)};
 // まだ見ていない新しい物が来ている方のボタンに、点を付ける（それより新しい物を、どの端末かで見ていれば付けない。2週間より前の物も付けない）
 const met=w=>last()['s'+w.id]||Object.keys(marks).some(k=>k.startsWith(`v${w.id}-s`))||db?.peek?.('done-'+w.id)?.at;
 const unseen=w=>ready&&(U||[]).some(u=>u.id===w.id&&Date.now()-Date.parse(u.date)<12096e5)&&!W.some(x=>x.ver>=w.ver&&x.id.slice(0,3)===w.id.slice(0,3)&&x.kind===w.kind&&x.sort===w.sort&&met(x));
@@ -921,18 +937,20 @@ function sets(){
 }
 const using=()=>$('idea').matches(':modal')||document.activeElement?.tagName==='TEXTAREA'; // 大きく見ている間と、メモを書いている間は、並びを変えない
 let ano=0; // 古い読み込みの返事を、捨てるための番号
+const which=id=>{const G=sets();return[id,newSet(),last().an].map(i=>G.find(x=>x.id===i)).find(Boolean)||G[0]}; // 次に開くまとまり
+const readSet=g=>Promise.all(g.ws.map(async w=>{if(!AD[w.id])try{const r=await get(`data/${w.id}.json`);if(r.ok)AD[w.id]=await r.json()}catch{}}));
+const lay=g=>{const all=g.ws.map(w=>AD[w.id]).filter(Boolean).flatMap(d=>d.scenes.map(s=>({kind:'idea',id:s.id,text:s.text,s,d,k:`v${d.id}-${s.id}`}))),re=new Set(all.map(x=>x.s.again));return all.filter(x=>!re.has(x.k))}; // 直して出し直した案があれば、前の案は並べない
 async function openSet(id){
-  const G=sets(),g=[id,newSet(),last().an].map(i=>G.find(x=>x.id===i)).find(Boolean)||G[0],n=++ano;if(!g)return void $('angrid').replaceChildren(el('p',{className:'sub',textContent:'案は、まだありません。'}));
+  const g=which(id),n=++ano;if(!g)return void $('angrid').replaceChildren(el('p',{className:'sub',textContent:'案は、まだありません。'}));
   const sig=g.ws.map(w=>w.id).join();clearTimeout(openSet.t);
   if(A?.id!==g.id){A={...g,items:[],got:-1};af='all';AL=[];ai=-1;if($('idea').open)$('idea').close();$('anbox').scrollTop=0;head();anFill()}
   if(A.sig===sig&&A.got===g.ws.length)return;
-  await Promise.all(g.ws.map(async w=>{if(!AD[w.id])try{const r=await get(`data/${w.id}.json`);if(r.ok)AD[w.id]=await r.json()}catch{}}));
+  if(g.ws.some(w=>!AD[w.id]))await readSet(g);
   if(n!==ano)return;
   const ds=g.ws.map(w=>AD[w.id]).filter(Boolean);
   if(ds.length<g.ws.length)openSet.t=setTimeout(()=>{if(mode)openSet(g.id)},6000); // つながらなかった分は、あとでもう一度
   if(A.sig===sig&&A.got===ds.length||A.got>0&&using())return;
-  const all=ds.flatMap(d=>d.scenes.map(s=>({kind:'idea',id:s.id,text:s.text,s,d,k:`v${d.id}-${s.id}`}))),re=new Set(all.map(x=>x.s.again)); // 直して出し直した案があれば、前の案は並べない
-  A={...g,sig,got:ds.length,items:all.filter(x=>!re.has(x.k))};
+  A={...g,sig,got:ds.length,items:lay(g)};
   setLast(l=>{l.an=g.id;for(const d of ds)l['s'+d.id]=1});anFill();dots();
 }
 function pickSet(){
@@ -953,7 +971,7 @@ async function anGet(path){
   }).catch(()=>{});
   return old;
 }
-const ill=(x,f)=>{const i=pic(x.s.img,'',anGet);i.p=x.s.img.src;i.onload=()=>{tone(i);f?.()};return i};
+const ill=(x,f)=>{const i=pic(x.s.img,'',anGet);i.p=x.s.img.src;i.onload=()=>{if(f){tone(i);f()}else setTimeout(tone,600,i)};return i}; // 色を調べるのは重いので、並びの絵は、切りかえの動きが終わってから
 // カードの地の色：上のふちが1色で、絵の半分ほどがその色なら、その色（絵とカードが、つながって見える）。色がまだらな絵は、ふつうの地のまま
 const tones={};
 function tone(i){
@@ -1232,9 +1250,17 @@ function begin(){
 }
 
 /* ---- 開く ---- */
+/* 手のあいた時に、もう片方の画面の中身を先に読んでおく（はじめて切りかえた時も、すぐ出る） */
+const early={}; // 先に読んだ台本。1度だけ使う
+const recent=()=>{const l=last();return works().reduce((a,w)=>(l['t'+w.id]||'')>(l['t'+a.id]||'')?w:a).id}; // 「確認」で、最後に見ていた物
+function soon(){
+  if(!mode){const g=which();if(g)readSet(g).then(()=>{for(const x of lay(g).filter(x=>x.s.img).slice(0,PC.matches?16:4))ill(x)});return}
+  if(D||!works().length)return;
+  const id=recent(),n=latest(id),p=`data/${n&&!last()['s'+n.id]?n.id:id}.json`;early[p]??=get(p).then(r=>r.ok?r.json():null).catch(()=>null);
+}
 async function open(id,at){
   const w=W.find(x=>x.id===id)||W[0],t=D&&setTimeout(toast,500,'開いています');let d;
-  try{const r=await get(`data/${w.id}.json`);if(!r.ok)throw 0;d=await r.json()}
+  try{const p=`data/${w.id}.json`;d=await early[p];delete early[p];if(!d){const r=await get(p);if(!r.ok)throw 0;d=await r.json()}}
   catch{if(D)toast('つながらないので、開けませんでした');return false}finally{clearTimeout(t)}
   $('toast').hidden=true;
   if(!mode)window.history.replaceState(null,'','#w'+w.id);
@@ -1261,7 +1287,7 @@ async function openNew(n){
 }
 // 「確認」の作品を開く。前に見ていた物から。新しい版が来ていれば、そちら
 async function enter(id,at){
-  const l=last(),K=works();if(!K.some(w=>w.id===id))id=K.reduce((a,w)=>(l['t'+w.id]||'')>(l['t'+a.id]||'')?w:a).id; // 前に見ていたのが案なら、その前に見ていた物
+  const l=last();if(!works().some(w=>w.id===id))id=recent(); // 前に見ていたのが案なら、その前に見ていた物
   if(GH&&at===undefined&&await openNew(latest(id)))return true;
   if(!await open(id,at??l[id]))return false;
   if(ready){moved=false;begin()}return true;
@@ -1359,6 +1385,7 @@ async function renew(){
   if(!W.length||!GH)return;
   try{const r=await get('updates.json');if(r.ok){const u=await r.json();if(U&&u[0]?.n>U[0]?.n)stale=true;U=u;bell()}}catch{}
   try{const r=await get('works.json');if(r.ok)W=await r.json()}catch{}
+  for(const p in early)delete early[p]; // 先に読んだ物は、古いかもしれない
   dots();if(busyNow())return;
   if(stale)location.reload();else if(mode)openSet(A?.id);else if(D)openNew(latest(D.id));
 }
@@ -1379,7 +1406,7 @@ async function start(h){
   // 前に見ていた画面（確認か案）から始める。「確認」の作品は、そちらへ切りかえた時に読む
   if(!h&&ideas().length&&(hash==='#an'||(hash===`#w${w?.id}`||l.mode===undefined?w?.kind==='案':l.mode==='an')))setMode('an',hash===`#w${w?.id}`?gid(w):'');
   else if(!await enter(w?.id,h?.id===w?.id?h?.at:undefined))return failed(h);
-  warn('');window.claude?.hot?.snapshot(()=>({id:D?.id,at:items[cur]?.id,dirty}));
+  setTimeout(soon,1500);warn('');window.claude?.hot?.snapshot(()=>({id:D?.id,at:items[cur]?.id,dirty}));
   if(!joined){joined=true;connect()}news();if(GH)navigator.storage?.persist?.().catch(()=>{}); // 空きが少ない時に、控えと鍵を消されにくくする
   try{if(sessionStorage.upd){delete sessionStorage.upd;toast('最新になりました')}}catch{}
 }
