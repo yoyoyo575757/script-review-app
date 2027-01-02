@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vTdWj7MtAsmCQZsda1u2yNIoYsbJCzcyYih1f8i00lI='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="7bf35a4e226d"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQOnvb1+QH00N9FKwIkQjW8IB9M3dxO74y+WVXbBRiE='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="a263aeafe209"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -396,6 +396,8 @@ const cuts=t=>{
     if(b){o.set(b,ZW);split(a,b);split(b,z)}
   };
   let a=0;for(const[k,,q]of[...g,[t.length,'',' ']])if(k&&(o.get(k)===ZW||/[\s　]$/.test(q))){split(a,k);a=k}
+  // 最後の1文字だけが次の行に落ちないように、手前の言葉とつなぐ（「…の｜字」「…、｜と。」）
+  const C=[...o].filter(x=>x[1]===ZW).map(x=>x[0]).sort((x,y)=>x-y),e=C.pop();if(e&&t.slice(e).replace(/[、。！？!?」』）…〜～\s]/g,'').length<2&&wide(t.slice(C.pop()||0))<=max+1)o.set(e,WJ);
   return new Map([...o].sort((x,y)=>x[0]-y[0]))}; // soft は前から順に入れるので、必ず並べて返す（並べないと、文が二重に出る）
 const AFTER=/^(は|が|を|に|で|と|も|の|へ|や|か|から|まで|より|だけ|しか|ので|のに|でも|って|なら|ながら|には|では|とは)$/,HEAD=/^(こと|もの|とき|ところ|ため|よう|はず|わけ|かぎり|まま|うち|ほう|おそれ|つもり|しか|かも|ほか)/;
 const TAIL=/^(は|が|を|に|で|と|も|の|へ|や|か|から|まで|より|だけ|しか|です|ます|でし|だ|だっ|た|て|ない|なく|なかっ|い|いる|いない|ある|あり|あっ|れ|れる|られ|られる|せる|ば|ん|ね|よ|し|する|なる|なっ|なり|そう)$/;
@@ -474,10 +476,10 @@ async function kept(path){ // ふだんはネットの物。待っても来な�
 }
 const get=path=>!GH?fetch(path):path.startsWith('video/')?gh(path,{raw:true}):kept(path);
 const pics={};
-function pic(img,alt,load=get){
-  const n=el('img',{alt});
+function pic(img,alt){ // 絵は、端末の控えがあればすぐ出す（anGet）
+  const n=el('img',{alt});n.p=img.src;
   if(!GH)n.src=img.src;
-  else(pics[img.src]??=load(img.src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b))).then(u=>n.src=u,()=>{delete pics[img.src]});
+  else(pics[img.src]??=anGet(img.src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b))).then(u=>n.src=u,()=>{delete pics[img.src]});
   return n;
 }
 let keyWait=null;
@@ -707,6 +709,7 @@ function draw(){
     $('pic').dataset.s=sc.id;
     $('pic').replaceChildren(el('div',{className:'frame'},sc.img?pic(sc.img,sc.text):[el('button',{className:'to',textContent:'画面の予定'}),sc.tag?el('span',{className:'tag',textContent:sc.tag}):null,el('p',{},rich(sc.text,sc.prev))]),
       sc.img&&sc.img.note!==D.scenes[D.scenes.indexOf(sc)-1]?.img?.note?el('p',{id:'cap',className:'sub',textContent:sc.img.note}):'');
+    clearTimeout(pic.t);if(GH)pic.t=setTimeout(()=>{const n=new Set(items.slice(cur+1).filter(pass).map(x=>x.scene).filter(s=>s!==sc&&s.img));for(const s of[...n].slice(0,2))pic(s.img,'')},300); // 次の2場面の絵を、先に読んでおく（「次へ」で、すぐ出る）
   }
   if(document.activeElement?.tagName==='TEXTAREA'&&$('card').dataset.i===it.id)return; // 書いている途中は、書き直さない
   drawCard(it,k);
@@ -1003,11 +1006,11 @@ async function anGet(path){
   gh('公開するファイル/'+path,{raw:true,ref:'main',tag:old.headers.get('etag')}).then(async r=>{
     if(r.status!==200)return;
     const u=URL.createObjectURL(await r.clone().blob());box.put(KEPT+path,r).catch(()=>{});pics[path]=Promise.resolve(u);delete tones[path];
-    for(const i of document.querySelectorAll('#an img'))if(i.p===path)i.src=u;
+    for(const i of document.images)if(i.p===path)i.src=u;
   }).catch(()=>{});
   return old;
 }
-const ill=(x,f)=>{const i=pic(x.s.img,'',anGet);i.p=x.s.img.src;i.onload=()=>{if(f){tone(i);f()}else setTimeout(tone,600,i)};return i}; // 色を調べるのは重いので、並びの絵は、切りかえの動きが終わってから
+const ill=(x,f)=>{const i=pic(x.s.img,'');i.onload=()=>{if(f){tone(i);f()}else setTimeout(tone,600,i)};return i}; // 色を調べるのは重いので、並びの絵は、切りかえの動きが終わってから
 // カードの地の色：上のふちが1色で、絵の半分ほどがその色なら、その色（絵とカードが、つながって見える）。色がまだらな絵は、ふつうの地のまま
 const tones={};
 function tone(i){
