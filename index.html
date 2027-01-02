@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XVn11L7XWBRE0WoN95pUs+XYlGikMooipXMT9TNKGKA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="ec759412bc5f"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b+5Qu4ib04hh0EXOak214yNTUtbkND70DbGQXkJN2Q8='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="47680df3e1de"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -298,6 +298,7 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 .cx{display:none}@media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main #card>.cx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0;font-size:16px;line-height:1.55;color:var(--sub)}body:not(.fixing):not(.video) main #card>.cx.a{margin-top:auto}body:not(.fixing):not(.video) main #card>.cx.a+#text:not(.scr){margin-top:14px}body:not(.fixing):not(.video) main #card>#text:not(.scr):has(~.cx.b){margin-bottom:14px}body:not(.fixing):not(.video) main #card>.cx.b{margin-bottom:auto}}
 @media(max-width:999px) and (min-height:691px) and (orientation:portrait){body.fixing:not(.video):not(.typing) main #card>#text:not(.scr){font-size:var(--tz,25px);line-height:1.55;margin-block:auto}}
 
+@media(max-width:999px){#panel button{scroll-margin-bottom:34px}body.fixing:not(.typing) main #card.shita{-webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent);mask-image:linear-gradient(#000 calc(100% - 32px),transparent)}} /* 「直す」で、下に続きがある時 */
 /* 2027-01-02 「いいね」で入れた物：8 進みの線／9 めくるボタンの灰色をなくす／10 案を1列に／11 絵をはしまで */
 @media(max-width:999px) and (orientation:portrait){body:not(.ideas,.video) header{box-shadow:inset 0 -3px var(--soft)}body:not(.ideas,.video) header::after{display:block;content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--sumi,0)*100%);border-radius:0 2px 2px 0;background:var(--ink);transition:width .25s}body.typing header{box-shadow:none}body.typing header::after{display:none}}
 @media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) #move button:not(.go){background-color:transparent}body:not(.fixing):not(.video) #verdicts button{min-height:72px}body:not(.fixing):not(.video) #move{margin-top:4px}}
@@ -635,7 +636,7 @@ function judge(v){
 }
 function cancel(){ // 直すのをやめる：押す前の印に戻す（選んだ案と理由は残す。まちがえて押しても、もう一度「直す」で元どおり）
   const it=items[cur],b=before?.k===key(it)?before.o:null;
-  put(it,{verdict:b?.verdict||null});edit=null;draw();toast('「直す」をやめました');
+  put(it,{verdict:b?.verdict||null});edit=null;draw();$('card').scrollTop=0;toast('「直す」をやめました');
 }
 function undo(){
   const h=hist.pop();if(!h)return;
@@ -712,7 +713,7 @@ function inside(x,now){
 }
 // 書いている間の入力らん（edit が own なら直す文、note ならひとこと）
 function writer(it,k,redraw,hint='例：もっと驚きが伝わるように'){
-  const own=edit==='own',end=()=>{if(!edit)return;edit=null;redraw();if(!PC.matches)scrollTo(0,0)}; // キーボードが閉じたあと、画面がずれたままにならないように
+  const own=edit==='own',end=()=>{if(!edit)return;edit=null;redraw();$(own?'ownbtn':'notebtn')?.scrollIntoView({block:'nearest'});if(!PC.matches)scrollTo(0,0)}; // 書いた文が見える所へ。キーボードが閉じたあと、画面がずれたままにならないように
   const a=el('textarea',{id:own?'own':'note',rows:own?5:3,value:own?(k.newText||k.mine||it.text):(k.note||'').trim(),placeholder:own?'':hint});
   a.setAttribute('aria-label',own?'自分で書く':'ひとこと');
   a.oninput=()=>{const t=bare(a.value),w=!!t.trim();put(it,{verdict:k.verdict,...(own?{mine:t,own:w,pick:w?'自分で書いた':'',newText:w?t:''}:{note:t})},700,false)};
@@ -720,9 +721,18 @@ function writer(it,k,redraw,hint='例：もっと驚きが伝わるように'){
   a.onblur=()=>setTimeout(()=>{if(document.activeElement!==a&&a.isConnected)end()},200);
   return el('div',{id:'panel'},a,el('button',{id:'done',textContent:'できた',onclick:()=>{a.blur();end()}}));
 }
-/* 長いセリフは、最後まで見える大きさに下げる（スマホを縦に持った時だけ、字の大きさが変わる） */
-const fitText=()=>{const C=$('card'),t=C.querySelector(':scope>#text:not(.scr)');C.style.removeProperty('--tz');if(!t||PC.matches||D?.video)return;const y=C.scrollTop;C.scrollTop=0;for(const z of[24,20]){if(t.getBoundingClientRect().bottom<=C.getBoundingClientRect().bottom+1)break;C.style.setProperty('--tz',z+'px')}C.scrollTop=y};
-new ResizeObserver(fitText).observe($('card'));
+/* 長いセリフは、最後まで見える大きさに下げる（スマホを縦に持った時だけ、字の大きさが変わる）。「直す」の時は、案とボタンまで全部入る大きさにする */
+const fitText=keep=>{
+  const C=$('card'),t=C.querySelector(':scope>#text:not(.scr)'),fx=B.classList.contains('fixing'),id=C.dataset.i+fx,z0=keep&&fitText.id===id?C.style.getPropertyValue('--tz'):''; // 同じ文を直している間は、字を大きくし直さない（押すたびに上の文が動くので）
+  fitText.id=id;C.style.removeProperty('--tz');if(!t||PC.matches||D?.video)return;
+  if(z0)C.style.setProperty('--tz',z0);
+  const y=C.scrollTop,ok=()=>fx?C.scrollHeight<=C.clientHeight+1:t.getBoundingClientRect().bottom<=C.getBoundingClientRect().bottom+1;C.scrollTop=0;
+  for(const z of fx?[22,19,17]:[24,20]){if(ok())break;if(!z0||z<parseFloat(z0))C.style.setProperty('--tz',z+'px')}
+  C.scrollTop=y;
+};
+const below=()=>{const C=$('card');C.classList.toggle('shita',C.scrollHeight-C.clientHeight-C.scrollTop>8)}; // 下に続きがある時は、下のはしをうすくする
+$('card').addEventListener('scroll',below,{passive:true});
+new ResizeObserver(()=>{fitText();below()}).observe($('card'));
 const redrawFor=it=>()=>{draw();drawCard(it,m(it))};
 function drawCard(it,k){
   const C=$('card'),sel=root.classList.contains('kb')&&C.dataset.i===it.id&&C.contains(document.activeElement)&&document.activeElement.dataset.k;C.dataset.i=it.id;
@@ -764,7 +774,7 @@ function drawCard(it,k){
     if(more.children.length)p.append(more);
     out.push(p);
   }
-  C.replaceChildren(...out);fitText();
+  C.replaceChildren(...out);fitText(true);below();
   if(sel)C.querySelector(`[data-k="${sel}"]`)?.focus(); // キーで選んでいた所に、とどまる
 }
 
