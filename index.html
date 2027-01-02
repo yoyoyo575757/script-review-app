@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-njVYiJoiIUPrC4kspGVNk4DMdg7E/waO+TqesLv//HI='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="fe1faf714269"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yECCKqTpKbIrOZ1XVAKSQ0DROAd4uNTmQrLCQnxyAm0='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="ed4a6cc375ed"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -293,6 +293,10 @@ main:has(.tate) #pic .near{inset:auto 0 0 16px;width:auto;background:var(--bg)}
 /* 2027-01-02 「いいね」で入れた物：4 評価の丸を絵の外に／5 画面の予定を中身の高さに */
 #angrid:not(.tx) button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:4px}#angrid:not(.tx) .ph{grid-column:1/3}#angrid:not(.tx) :is(.nm,.nt){grid-column:1}#angrid:not(.tx) .mk{position:static;grid-column:2;grid-row:2;align-self:start;margin-top:5px;width:24px;height:24px;background:none}#angrid:not(.tx) .mk .sg{width:20px;height:20px}#angrid:not(.tx) .mk[hidden]{display:none}
 @media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main .frame:not(:has(img)){aspect-ratio:auto;height:auto;min-height:0}body:not(.fixing):not(.video) main .frame:not(:has(img)) p{padding-block:36px 14px}}
+
+/* 2027-01-02 「いいね」で入れた物：6 前後のセリフ／7 「直す」でも文を大きく */
+.cx{display:none}@media(max-width:999px) and (orientation:portrait){body:not(.fixing):not(.video) main #card>.cx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0;font-size:16px;line-height:1.55;color:var(--sub)}body:not(.fixing):not(.video) main #card>.cx.a{margin-top:auto}body:not(.fixing):not(.video) main #card>.cx.a+#text:not(.scr){margin-top:14px}body:not(.fixing):not(.video) main #card>#text:not(.scr):has(~.cx.b){margin-bottom:14px}body:not(.fixing):not(.video) main #card>.cx.b{margin-bottom:auto}}
+@media(max-width:999px) and (min-height:691px) and (orientation:portrait){body.fixing:not(.video):not(.typing) main #card>#text:not(.scr){font-size:25px;line-height:1.55;margin-block:auto}}
 </style>
 </head>
 <body class="wait">
@@ -716,6 +720,8 @@ function drawCard(it,k){
   const sp=s=>D.video&&s?s.replaceAll('　',' '):s; // 全角の空きは、行の終わりに来ると、まん中ぞろえがずれる。行の終わりで消える空きにして、幅は CSS で合わせる
   const t=el('p',{id:'text',className:it.kind==='line'?'':D.video||it.scene.img?'scr':'scr dup'},rich(sp(it.text),sp(it.prev)));
   const out=[el('div',{className:'k'},el('strong',fx&&!PC.matches?{textContent:`直す　${label(it)}`,style:'color:var(--fix)'}:{textContent:label(it)}),it.tone?el('small',{textContent:`声の調子：${it.tone}`}):null),t];
+  const near=it.kind==='line'&&!D.video&&!fx?items.filter(x=>x.kind==='line'):[],cx=(x,c)=>x?[el('p',{className:'cx '+c,textContent:x.text})]:[],ni=near.indexOf(it); // 前後のセリフを、うすく
+  out.splice(1,0,...cx(near[ni-1],'a'));
   // 前の版とのつながり
   const note=(...x)=>out.push(el('p',{className:'prev'},...x)),p0=past(it),w=was(it),why=x=>two(x)&&rowText(x).length?`（${rowText(x).join('　')}）`:'';
   if(it.also)note(it.also.join('／'));
@@ -724,6 +730,7 @@ function drawCard(it,k){
   else if(k.carried&&!D.video&&!('prev'in it))note('前の版と同じ文です');
   const sc=D.video&&it.kind==='line'?it.scene.items[0]:null,ps=sc&&past(sc); // 動画の「画面」に付けた印は、その場面のセリフの所で知らせる
   if(two(ps)&&!marks[key(sc)]?.verdict)note(`この画面は、前に「${NAME[ps.verdict]}」にした所です。直ったか、見てください${why(ps)}`);
+  if(ni>=0)out.push(...cx(near[ni+1],'b'));
   if(ask)out.push(askTour());
   if(k.verdict==='fix'&&edit){ // 書いている間は、元の文と入力らんだけ
     out.splice(0,out.length,t,writer(it,k,redraw));
