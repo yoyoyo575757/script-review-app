@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>台本と動画の確認</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yECCKqTpKbIrOZ1XVAKSQ0DROAd4uNTmQrLCQnxyAm0='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="build" content="ed4a6cc375ed"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cSWepqV3Y1bsgBkBCAcjhbjtsHBKeuy2eFF7u6bfnXw='; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="build" content="b134e24de55e"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="確認">
 <meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -846,7 +846,7 @@ async function autoVideo(){
 // 直した動画の次の版：前に印をつけた所と、変わった所だけを、続けて見る
 let tour=null,asked=false;
 const spots=()=>items.flatMap((x,i)=>isNew(x)?[i]:[]),segEnd=i=>Math.min((nextLine(i)?.start??D.video.end)+.6,D.video.end-.1);
-const asking=()=>!!D?.video&&!!V&&!asked&&V.paused&&ready&&spots().length>0;
+const asking=()=>!!D?.video&&!!V&&!asked&&V.paused&&ready&&m(items[cur]).verdict!=='fix'&&spots().length>0; // 「直す」を付けた文では、書く所を先に出す
 function askTour(){
   const o=spots();let s=0,e=0;for(const i of o){const a=Math.max(e,items[i].start-.8),b=segEnd(i);if(b>a){s+=b-a;e=b}}
   return el('div',{id:'panel'},el('button',{id:'done',textContent:`直した所だけ見る（${o.length}か所・約${s<90?Math.round(s)+'秒':Math.round(s/60)+'分'}）`,onclick:startTour})); // 「再生」を押せば、はじめから見られる
